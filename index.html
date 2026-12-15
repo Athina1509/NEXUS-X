@@ -864,11 +864,17 @@
             setNavigationStatus('GPS Connected', 'green');
 
             if (gpsWatchId !== null) navigator.geolocation.clearWatch(gpsWatchId);
-            gpsWatchId = navigator.geolocation.watchPosition(
-              handleLiveGPS,
-              handleGPSError,
-              { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 }
-            );
+           
+                gpsWatchId = navigator.geolocation.watchPosition(
+                    handleLiveGPS,
+                    handleGPSError,
+                    {
+                        enableHighAccuracy: true,
+                        maximumAge: 0,
+                        timeout: 30000
+                    }
+                );
+
 
             showToast('Live GPS navigation started');
           } catch (error) {
