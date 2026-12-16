@@ -1,3 +1,4 @@
+```
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -188,6 +189,187 @@
           border: none !important;
           box-shadow: none !important;
         }
+
+        /* ================= ANDROID / MOBILE RESPONSIVE DASHBOARD ================= */
+        html { min-height: 100%; background: #070b12; }
+        body { min-height: 100vh; min-height: 100dvh; }
+        button, input, select { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+        @media (max-width: 700px) {
+          body {
+            display: block !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            overflow-x: hidden;
+            background: #070b12 !important;
+          }
+          #viewport-stage {
+            display: block !important;
+            width: 100% !important;
+            padding: 0 !important;
+            margin: 0 !important;
+          }
+          #five-inch-scaler {
+            display: block !important;
+            width: 100% !important;
+            height: auto !important;
+            margin: 0 !important;
+          }
+          #five-inch-bezel {
+            width: 100% !important;
+            height: auto !important;
+            min-height: 100svh;
+            min-height: 100dvh;
+            transform: none !important;
+            transform-origin: initial !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            overflow: visible !important;
+            padding-bottom: max(18px, env(safe-area-inset-bottom)) !important;
+          }
+          body.kiosk-mode #five-inch-bezel {
+            min-height: 100dvh;
+          }
+          .non-kiosk-ui { display: none !important; }
+
+          /* Compact mobile header */
+          #five-inch-bezel > div:nth-of-type(2) {
+            height: auto !important;
+            min-height: 64px;
+            padding: 10px 12px !important;
+            display: flex !important;
+            flex-wrap: wrap;
+            justify-content: space-between !important;
+            align-items: center !important;
+            gap: 8px !important;
+          }
+          #five-inch-bezel > div:nth-of-type(2) > div:first-child {
+            flex: 1 1 100%;
+            justify-content: space-between;
+            min-width: 0;
+          }
+          #five-inch-bezel > div:nth-of-type(2) > div:nth-child(2) {
+            order: 3;
+            flex: 1 1 100%;
+            justify-content: center;
+          }
+          #five-inch-bezel > div:nth-of-type(2) > div:last-child {
+            flex: 1 1 100%;
+            justify-content: center;
+            flex-wrap: wrap;
+          }
+          #gear-max-badge { display: none !important; }
+          #gear-display-strip { gap: 1px !important; }
+          #gear-display-strip span { padding-left: 5px !important; padding-right: 5px !important; }
+          #nav-toggle-btn, #ble-toggle-btn, #btn-open-settings {
+            min-height: 38px;
+            padding: 8px 11px !important;
+          }
+
+          /* Reflow the 3-column 800x480 instrument layout into a phone dashboard */
+          #five-inch-bezel > .flex-1.grid.grid-cols-12 {
+            display: grid !important;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+            grid-template-areas:
+              "speed speed"
+              "fuel battery";
+            align-items: start !important;
+            gap: 12px 8px !important;
+            padding: 10px 12px 18px !important;
+            flex: none !important;
+          }
+          #five-inch-bezel > .flex-1.grid.grid-cols-12 > div:nth-child(1) {
+            grid-area: fuel;
+            min-width: 0;
+            align-self: center;
+            padding-top: 8px;
+          }
+          #five-inch-bezel > .flex-1.grid.grid-cols-12 > div:nth-child(2) {
+            grid-area: speed;
+            min-width: 0;
+            width: 100%;
+            height: auto !important;
+            justify-content: center !important;
+            gap: 4px;
+          }
+          #five-inch-bezel > .flex-1.grid.grid-cols-12 > div:nth-child(3) {
+            grid-area: battery;
+            min-width: 0;
+            height: auto !important;
+            justify-content: center !important;
+            padding: 8px 0 !important;
+            gap: 10px;
+          }
+          #speedo-svg {
+            width: min(88vw, 360px) !important;
+            height: auto !important;
+            max-width: 100%;
+          }
+          #nav-hud-container {
+            width: 100% !important;
+            max-width: 440px;
+            padding: 10px !important;
+            margin: 0 auto !important;
+          }
+          #water-svg, #accel-svg {
+            width: 100% !important;
+            max-width: 165px !important;
+            height: auto !important;
+          }
+          #battery-svg { width: 38px !important; height: 64px !important; }
+          #five-inch-bezel .font-mono-lcd { font-variant-numeric: tabular-nums; }
+          #water-digital-val { font-size: 21px !important; }
+          #accel-digital-val { font-size: 19px !important; }
+          #battery-voltage-val { font-size: clamp(16px, 5vw, 21px) !important; }
+          #battery-percent-label { font-size: 10px !important; }
+          #lbl-battery-title { font-size: 8px !important; }
+          #nav-hud-container .w-12 { width: 42px !important; }
+          #incoming-call-banner {
+            position: fixed !important;
+            top: max(8px, env(safe-area-inset-top)) !important;
+            left: 8px !important;
+            right: 8px !important;
+            width: auto !important;
+            transform: none !important;
+          }
+
+          /* Settings become a scrollable phone sheet */
+          #settings-modal {
+            position: fixed !important;
+            inset: 0 !important;
+            min-height: 100dvh;
+            overflow-y: auto !important;
+            justify-content: flex-start !important;
+            gap: 16px;
+            padding: max(16px, env(safe-area-inset-top)) 14px max(20px, env(safe-area-inset-bottom)) !important;
+          }
+          #settings-modal > div:first-child {
+            flex-wrap: wrap;
+            gap: 12px;
+          }
+          #settings-modal > div:first-child > div:last-child {
+            width: 100%;
+            flex-wrap: wrap;
+          }
+          #settings-tab-panel {
+            grid-template-columns: minmax(0, 1fr) !important;
+            gap: 10px !important;
+            margin: 0 !important;
+          }
+          #about-tab-panel {
+            grid-template-columns: minmax(0, 1fr) !important;
+            margin: 0 !important;
+          }
+          #settings-modal .settings-card { padding: 13px !important; }
+          #settings-modal button { min-height: 40px; }
+        }
+
+        @media (min-width: 701px) and (max-width: 900px) {
+          #five-inch-scaler { max-width: 100%; }
+          #five-inch-bezel { border-radius: 12px; }
+        }
+
     </style>
 </head>
 <body class="min-h-screen flex flex-col items-center justify-start py-4 px-3">
@@ -300,6 +482,7 @@
                         <span id="cluster-date-val" class="font-mono-lcd text-[9.5px] font-bold tracking-[0.11em] text-slate-400 sun-text-secondary uppercase mt-1">
                 WED 16 DEC 2026
               </span>
+                        <span id="firebase-status" class="font-mono-lcd text-[8px] font-bold tracking-wider text-amber-400 uppercase mt-1">FIREBASE: SETUP REQUIRED</span>
                     </div>
 
                     <!-- RIGHT TURN SIGNAL INDICATOR (Touchable + ArrowRight + GPIO 26) -->
@@ -510,6 +693,7 @@
                                 <span id="lbl-battery-title" class="text-[9px] font-semibold tracking-[0.14em] text-slate-500 sun-text-secondary uppercase mt-1">
                     9V BATTERY
                   </span>
+                                <span id="battery-current-val" class="font-mono-lcd text-[9px] font-semibold text-slate-400 mt-1">-- mA</span>
                             </div>
                         </div>
                     </div>
@@ -862,6 +1046,9 @@
 </div>
 
 <!-- HARDWARE, INDICATORS, LOCALIZATION & NAVIGATION SYNCHRONIZED JAVASCRIPT ENGINE -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
     function getEl(id) {
       return document.getElementById(id);
@@ -1107,6 +1294,7 @@
       speed: 37.1, // Internally stored in km/h
       water: 78,
       batteryVoltage: 8.38,
+      currentMilliAmps: 0,
       odometer: 1483.1, // Internally stored in km
       bleConnected: true,
       serialConnected: false,
@@ -1854,6 +2042,8 @@
       if (battVoltEl) battVoltEl.textContent = `${clampedVolt.toFixed(2)} V`;
       const battPctEl = getEl('battery-percent-label');
       if (battPctEl) battPctEl.textContent = `${battPct}% ${dict.full}`;
+      const currentEl = getEl('battery-current-val');
+      if (currentEl) currentEl.textContent = `${Number(clusterState.currentMilliAmps || 0).toFixed(2)} mA`;
 
       // 6. Right Analog & Digital Accelerator Gauge
       const clampedAccel = Math.max(0, Math.min(100, clusterState.accelerator));
@@ -2213,6 +2403,7 @@
       if (typeof data.accelerator === 'number') clusterState.accelerator = data.accelerator;
       if (typeof data.water === 'number') clusterState.water = Math.max(0, Math.min(100, data.water));
       if (typeof data.batteryVoltage === 'number') clusterState.batteryVoltage = data.batteryVoltage;
+      if (typeof data.currentMilliAmps === 'number') clusterState.currentMilliAmps = data.currentMilliAmps;
       if (typeof data.odometer === 'number') clusterState.odometer = data.odometer;
       if (typeof data.bleConnected === 'boolean') clusterState.bleConnected = data.bleConnected;
       if (typeof data.turnIndicator === 'string') {
@@ -2247,6 +2438,122 @@
       renderCluster();
     };
 
+
+    /*
+     * NEXUS-X FIREBASE REALTIME DATABASE
+     * Fill in the Firebase Web App configuration from:
+     * Firebase Console > Project settings > Your apps > Web app.
+     * Set FIREBASE_DATABASE_PATH to the exact node written by your ESP32.
+     */
+    const NEXUS_FIREBASE_CONFIG = {
+      apiKey: "PASTE_FIREBASE_WEB_API_KEY",
+      authDomain: "nexus-x-87a5e.firebaseapp.com",
+      databaseURL: "PASTE_REALTIME_DATABASE_URL",
+      projectId: "nexus-x-87a5e",
+      appId: "PASTE_FIREBASE_WEB_APP_ID"
+    };
+    const FIREBASE_DATABASE_PATH = "vehicles/NEXUS-X"; // CHANGE to your ESP32 upload path
+
+    function setFirebaseStatus(message, state) {
+      const el = getEl('firebase-status');
+      if (!el) return;
+      el.textContent = `FIREBASE: ${message}`;
+      el.className = `font-mono-lcd text-[8px] font-bold tracking-wider uppercase mt-1 ${
+        state === 'ok' ? 'text-emerald-400' :
+        state === 'error' ? 'text-red-400' : 'text-amber-400'
+      }`;
+      const source = getEl('hw-source-label');
+      if (source) source.textContent = state === 'ok' ? 'FIREBASE LIVE' :
+        state === 'error' ? 'FIREBASE ERROR' : 'WAITING FOR FIREBASE';
+    }
+
+    function firstDefined(obj, keys) {
+      for (const key of keys) {
+        const value = key.split('.').reduce((v, part) => v == null ? undefined : v[part], obj);
+        if (value !== undefined && value !== null && value !== '') return value;
+      }
+      return undefined;
+    }
+
+    function toNumber(value) {
+      if (typeof value === 'number' && Number.isFinite(value)) return value;
+      if (typeof value === 'string' && value.trim() !== '') {
+        const parsed = Number(value);
+        if (Number.isFinite(parsed)) return parsed;
+      }
+      return undefined;
+    }
+
+    function normalizeFirebaseTelemetry(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const data = {};
+      const fuel = toNumber(firstDefined(raw, ['fuel', 'fuelLevel', 'fuelPercent', 'water', 'waterLevel']));
+      const accel = toNumber(firstDefined(raw, ['accelerator', 'acceleratorPercent', 'throttle', 'throttlePercent']));
+      const speed = toNumber(firstDefined(raw, ['speed', 'speedKmh', 'vehicleSpeed']));
+      const voltage = toNumber(firstDefined(raw, ['batteryVoltage', 'voltage', 'battery_voltage']));
+      const current = toNumber(firstDefined(raw, ['currentMilliAmps', 'current', 'current_mA', 'currentMA']));
+      const odo = toNumber(firstDefined(raw, ['odometer', 'odometerKm', 'odo']));
+      const gearRaw = firstDefined(raw, ['gear', 'gearStatus']);
+      const bleRaw = firstDefined(raw, ['bleConnected', 'ble', 'bluetooth']);
+      if (fuel !== undefined) data.water = Math.max(0, Math.min(100, fuel));
+      if (accel !== undefined) data.accelerator = Math.max(0, Math.min(100, accel));
+      if (speed !== undefined) data.speed = Math.max(0, speed);
+      if (voltage !== undefined) data.batteryVoltage = Math.max(0, voltage);
+      if (current !== undefined) data.currentMilliAmps = current;
+      if (odo !== undefined) data.odometer = Math.max(0, odo);
+      if (gearRaw !== undefined) {
+        const g = String(gearRaw).trim().toUpperCase();
+        data.gear = g === 'OFF' ? -1 : (g === 'N' || g === 'NEUTRAL') ? 0 : Number(g);
+        if (!Number.isFinite(data.gear) || data.gear < -1 || data.gear > 4) delete data.gear;
+      }
+      if (bleRaw !== undefined) {
+        data.bleConnected = bleRaw === true || ['1', 'TRUE', 'ON', 'CONNECTED'].includes(String(bleRaw).toUpperCase());
+      }
+      return Object.keys(data).length ? data : null;
+    }
+
+    function startNexusFirebase() {
+      const cfg = NEXUS_FIREBASE_CONFIG;
+      const incomplete = !cfg.apiKey || cfg.apiKey.startsWith('PASTE_') ||
+        !cfg.databaseURL || cfg.databaseURL.startsWith('PASTE_') ||
+        !cfg.appId || cfg.appId.startsWith('PASTE_');
+      if (incomplete) {
+        setFirebaseStatus('CONFIG REQUIRED', 'waiting');
+        return;
+      }
+      if (!window.firebase || !firebase.database) {
+        setFirebaseStatus('SDK LOAD FAILED', 'error');
+        return;
+      }
+
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(cfg);
+        firebase.auth().onAuthStateChanged((user) => {
+          if (!user) {
+            setFirebaseStatus('SIGN IN REQUIRED', 'waiting');
+            return;
+          }
+          setFirebaseStatus('CONNECTING', 'waiting');
+          firebase.database().ref(FIREBASE_DATABASE_PATH).on('value', (snapshot) => {
+            const raw = snapshot.val();
+            const normalized = normalizeFirebaseTelemetry(raw);
+            if (!normalized) {
+              setFirebaseStatus('NO TELEMETRY DATA', 'waiting');
+              return;
+            }
+            window.updateClusterData(normalized);
+            setFirebaseStatus('LIVE', 'ok');
+          }, (error) => {
+            console.error('NEXUS-X Firebase read error:', error);
+            setFirebaseStatus('READ DENIED', 'error');
+          });
+        });
+      } catch (error) {
+        console.error('NEXUS-X Firebase initialization error:', error);
+        setFirebaseStatus('INIT FAILED', 'error');
+      }
+    }
+
     function scaleFiveInchViewport() {
       const bezel = getEl('five-inch-bezel');
       const scaler = getEl('five-inch-scaler');
@@ -2254,6 +2561,16 @@
 
       const targetW = 800;
       const targetH = 480;
+
+      if (window.matchMedia('(max-width: 700px)').matches && !clusterState.kioskMode) {
+        scaler.style.width = '100%';
+        scaler.style.height = 'auto';
+        bezel.style.width = '100%';
+        bezel.style.height = 'auto';
+        bezel.style.transform = 'none';
+        bezel.style.transformOrigin = 'initial';
+        return;
+      }
 
       if (clusterState.kioskMode) {
         const scaleX = window.innerWidth / targetW;
@@ -2349,6 +2666,7 @@
     });
 
     window.addEventListener('resize', scaleFiveInchViewport);
+    window.addEventListener('orientationchange', () => setTimeout(scaleFiveInchViewport, 150));
 
     function initInstrumentCluster() {
       buildVdoSpeedometerDial();
@@ -2359,13 +2677,15 @@
 
       // Automatic ?kiosk=1 URL parameter boot support for embedded 5" display
       const params = new URLSearchParams(window.location.search);
-      if (params.get('kiosk') === '1' || params.get('kiosk') === 'true') {
+      const isPhone = window.matchMedia('(max-width: 700px)').matches;
+      if (!isPhone && (params.get('kiosk') === '1' || params.get('kiosk') === 'true')) {
         toggleKioskMode(true);
       } else {
         scaleFiveInchViewport();
       }
 
       renderCluster();
+      startNexusFirebase();
       requestAnimationFrame(animationLoop);
     }
 
@@ -2377,4 +2697,3 @@
 </script>
 </body>
 </html>
- chnage into info code
