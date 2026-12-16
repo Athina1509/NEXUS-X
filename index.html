@@ -1,1075 +1,2380 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NEXUS-X Digital Instrument Cluster</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NEXUS-X | 5" VDO Analog & Digital Vehicle Instrument Cluster</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700;800&family=Noto+Sans+Tamil:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+        * {
+          box-sizing: border-box;
+          user-select: none;
+        }
+        body {
+          font-family: 'Inter', 'Noto Sans Tamil', sans-serif;
+          background-color: #0b0e14;
+          color: #f1f5f9;
+          margin: 0;
+          padding: 0;
+        }
+        .font-mono-lcd {
+          font-family: 'JetBrains Mono', monospace;
+          font-variant-numeric: tabular-nums;
+        }
 
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://unpkg.com/lucide@latest"></script>
-<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+        /* ==================== NIGHT COCKPIT THEME (DEFAULT) ==================== */
+        #five-inch-bezel {
+          background-color: #07090d;
+          color: #f1f5f9;
+          transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+        }
+        .vdo-lcd-window {
+          background: linear-gradient(180deg, #101522 0%, #171f33 50%, #0f1420 100%);
+          border: 1px solid #334155;
+          box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.08);
+          border-radius: 5px;
+        }
+        .nav-hud-bar {
+          background: linear-gradient(180deg, rgba(15, 22, 36, 0.96) 0%, rgba(10, 14, 24, 0.98) 100%);
+          border: 1px solid rgba(56, 189, 248, 0.32);
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 8px 20px rgba(0, 0, 0, 0.7);
+        }
+        .cluster-chip {
+          background-color: #0e121a;
+          border-color: #1e293b;
+        }
+        .settings-surface {
+          background-color: rgba(11, 15, 24, 0.98);
+          border-color: #334155;
+          color: #f1f5f9;
+        }
+        .settings-card {
+          background-color: #121826;
+          border-color: #1e293b;
+        }
 
-<style>
-body {
-    background: #050810;
-    color: #e7f2fa;
-    font-family: Arial, sans-serif;
-}
-.panel {
-    background: #101b2b;
-    border: 1px solid #26364b;
-    border-radius: 15px;
-    padding: 18px;
-}
-.value {
-    font-size: 28px;
-    font-weight: bold;
-    color: #54e8f2;
-}
-.muted {
-    color: #8292a5;
-}
-button {
-    border-radius: 9px;
-    padding: 11px 16px;
-    font-weight: bold;
-}
-.primary {
-    background: #54e8f2;
-    color: #050810;
-}
-.danger {
-    background: #ff6878;
-    color: #050810;
-}
-input {
-    background: #182638;
-    border: 1px solid #33465e;
-    border-radius: 8px;
-    padding: 12px;
-    width: 100%;
-    color: white;
-}
-#map {
-    height: 380px;
-    border-radius: 14px;
-}
-</style>
+        /* ==================== OUTDOOR SUNLIGHT DAYLIGHT THEME ==================== */
+        #five-inch-bezel.sunlight-theme {
+          background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+          color: #090d16;
+          border-color: #64748b;
+        }
+        #five-inch-bezel.sunlight-theme .vdo-lcd-window {
+          background: linear-gradient(180deg, #090d16 0%, #1e293b 55%, #090d16 100%);
+          border: 1.5px solid #090d16;
+          box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 255, 255, 0.95);
+        }
+        #five-inch-bezel.sunlight-theme .nav-hud-bar {
+          background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+          border: 1.5px solid #64748b;
+          box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+        }
+        #five-inch-bezel.sunlight-theme .cluster-chip {
+          background-color: #ffffff;
+          border-color: #94a3b8;
+          box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+        }
+        #five-inch-bezel.sunlight-theme .sun-text-primary {
+          color: #090d16 !important;
+        }
+        #five-inch-bezel.sunlight-theme .sun-text-secondary {
+          color: #1e293b !important;
+        }
+        #five-inch-bezel.sunlight-theme .sun-text-muted {
+          color: #475569 !important;
+        }
+        #five-inch-bezel.sunlight-theme .sun-text-emerald {
+          color: #15803d !important;
+        }
+        #five-inch-bezel.sunlight-theme .sun-text-sky {
+          color: #0369a1 !important;
+        }
+        #five-inch-bezel.sunlight-theme .sun-text-amber {
+          color: #b45309 !important;
+        }
+        #five-inch-bezel.sunlight-theme .sun-divider {
+          background-color: #94a3b8 !important;
+        }
+        #five-inch-bezel.sunlight-theme .sun-mini-map {
+          background-color: #e2e8f0 !important;
+          border-color: #64748b !important;
+        }
+        #five-inch-bezel.sunlight-theme .sun-prog-track {
+          background-color: #cbd5e1 !important;
+        }
+        #five-inch-bezel.sunlight-theme .settings-surface {
+          background-color: rgba(248, 250, 252, 0.98);
+          border-color: #64748b;
+          color: #090d16;
+        }
+        #five-inch-bezel.sunlight-theme .settings-card {
+          background-color: #ffffff;
+          border-color: #94a3b8;
+          box-shadow: 0 2px 4px rgba(15, 23, 42, 0.08);
+        }
+
+        /* Smooth Mechanical Needle Physics */
+        .analog-needle {
+          transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Blinking Automotive Turn Signal Indicator */
+        @keyframes indicatorBlink {
+          0%, 49% {
+            opacity: 1;
+            filter: drop-shadow(0 0 10px rgba(34, 197, 94, 0.95));
+          }
+          50%, 100% {
+            opacity: 0.22;
+            filter: none;
+          }
+        }
+        .indicator-blinking {
+          animation: indicatorBlink 0.76s infinite steps(1, end);
+        }
+
+        /* Incoming Call Ringing Pulse */
+        @keyframes callPulse {
+          0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+          50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+        }
+        .call-banner-pulse {
+          animation: callPulse 1.5s infinite ease-in-out;
+        }
+
+        /* Speed Limit Exceeded Rim Pulse */
+        @keyframes speedWarnPulse {
+          0%, 100% { stroke: #ef4444; }
+          50% { stroke: #f59e0b; }
+        }
+        .speed-warn-rim {
+          animation: speedWarnPulse 0.65s infinite ease-in-out;
+        }
+
+        /* Pulsing Radar / Vehicle Beacon on Mini-Map */
+        @keyframes navPulse {
+          0%, 100% { opacity: 0.9; transform: scale(1); }
+          50% { opacity: 0.35; transform: scale(1.35); }
+        }
+        .nav-beacon-ring {
+          transform-origin: center;
+          animation: navPulse 1.8s infinite ease-in-out;
+        }
+
+        /* Fullscreen 5" Kiosk Mode */
+        body.kiosk-mode {
+          overflow: hidden;
+          background: #000000;
+        }
+        body.kiosk-mode .non-kiosk-ui {
+          display: none !important;
+        }
+        body.kiosk-mode #viewport-stage {
+          position: fixed;
+          inset: 0;
+          padding: 0;
+          margin: 0;
+          background: #000000;
+          z-index: 50;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        body.kiosk-mode #five-inch-bezel {
+          border-radius: 0 !important;
+          border: none !important;
+          box-shadow: none !important;
+        }
+    </style>
 </head>
+<body class="min-h-screen flex flex-col items-center justify-start py-4 px-3">
 
-<body class="p-4 md:p-6">
-
-<header class="flex flex-wrap justify-between items-center gap-3 mb-6">
-    <div>
-        <h1 class="text-3xl font-bold text-cyan-300">NEXUS-X</h1>
-        <p class="muted text-sm">Digital Instrument Cluster</p>
+<!-- TOP UTILITY BAR (Outside the 5" Display) -->
+<div class="non-kiosk-ui w-full max-w-[820px] flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
+    <div class="flex items-center gap-2.5">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+        <span class="text-xs font-semibold tracking-wider text-slate-300 uppercase">
+        5" Embedded Display Preview (800 × 480)
+      </span>
+        <span id="hw-source-label" class="text-[10px] font-mono-lcd px-2 py-0.5 rounded bg-slate-800/90 text-slate-400 border border-slate-700/80">
+        SIMULATED HARDWARE
+      </span>
     </div>
-
-    <div class="text-right">
-        <p id="firebaseStatus" class="text-yellow-400">Firebase connecting...</p>
-        <p id="androidStatus" class="text-yellow-400">Android disconnected</p>
+    <div class="flex items-center gap-2">
+        <!-- Web Serial USB Connection for ESP32 (115200 Baud) -->
+        <button id="serial-connect-btn" onclick="connectEsp32Serial()"
+                class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-sky-300 transition flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2v14M8 6l4-4 4 4M6 12h12v6a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4v-6z" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span id="serial-btn-text">Connect ESP32 USB</span>
+        </button>
+        <!-- Fullscreen 5" Kiosk Mode Button -->
+        <button onclick="toggleKioskMode(true)"
+                class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Fullscreen 5" Display
+        </button>
     </div>
-</header>
-
-<!-- VEHICLE DASHBOARD -->
-
-<h2 class="text-xl font-bold mb-3">Live Vehicle Telemetry</h2>
-
-<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-
-    <div class="panel">
-        <p class="muted">Speed</p>
-        <p class="value"><span id="speed">--</span></p>
-        <p class="muted">km/h</p>
-    </div>
-
-    <div class="panel">
-        <p class="muted">Fuel</p>
-        <p class="value"><span id="fuel">--</span>%</p>
-    </div>
-
-    <div class="panel">
-        <p class="muted">Battery</p>
-        <p class="value"><span id="battery">--</span></p>
-        <p class="muted">Volts</p>
-    </div>
-
-    <div class="panel">
-        <p class="muted">Accelerator</p>
-        <p class="value"><span id="accelerator">--</span>%</p>
-    </div>
-
-    <div class="panel">
-        <p class="muted">Current</p>
-        <p class="value"><span id="current">--</span></p>
-        <p class="muted">mA</p>
-    </div>
-
-    <div class="panel">
-        <p class="muted">Gear</p>
-        <p class="value" id="gear">--</p>
-    </div>
-
-    <div class="panel">
-        <p class="muted">Maximum Speed</p>
-        <p class="value"><span id="maxSpeed">--</span></p>
-        <p class="muted">km/h</p>
-    </div>
-
-    <div class="panel">
-        <p class="muted">Fuel ADC</p>
-        <p class="value" id="fuelRaw">--</p>
-    </div>
-
 </div>
 
-<!-- NAVIGATION -->
+<!-- 5-INCH (800 x 480) EMBEDDED INSTRUMENT CLUSTER VIEWPORT (PURE DISPLAY, NO TEST UI INSIDE) -->
+<div id="viewport-stage" class="w-full flex items-center justify-center">
+    <div id="five-inch-scaler" class="relative flex items-center justify-center">
+        <div id="five-inch-bezel"
+             class="w-[800px] h-[480px] bg-[#07090d] rounded-2xl border-[3px] border-slate-800 shadow-[0_20px_60px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col justify-between relative">
 
-<h2 class="text-xl font-bold mb-3">Turn-by-Turn Navigation</h2>
+            <!-- INCOMING BLUETOOTH CALLER ID OVERLAY BANNER (Top Center when Call Rings) -->
+            <div id="incoming-call-banner"
+                 class="hidden absolute top-1.5 left-1/2 -translate-x-1/2 z-30 w-[430px] rounded-xl bg-[#0c1626]/95 border border-emerald-400/75 px-3 py-1.5 flex items-center justify-between gap-2 call-banner-pulse shadow-[0_10px_30px_rgba(0,0,0,0.85)]">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-400/60 flex items-center justify-center shrink-0 text-emerald-300">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+                        </svg>
+                    </div>
+                    <div class="flex flex-col min-w-0">
+              <span id="call-status-label" class="text-[9px] font-extrabold tracking-widest text-emerald-400 uppercase leading-none">
+                BLE INCOMING CALL
+              </span>
+                        <span id="call-caller-name" class="text-xs font-extrabold text-white truncate mt-0.5">
+                Karthik (+91 98765 43210)
+              </span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="answerSimulatedCall()"
+                            class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[10px] font-extrabold uppercase cursor-pointer">
+                        <span id="btn-call-answer-txt">Answer</span>
+                    </button>
+                    <button onclick="dismissIncomingCall()"
+                            class="px-2.5 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/35 border border-red-400/50 text-red-200 text-[10px] font-bold uppercase cursor-pointer">
+                        <span id="btn-call-dismiss-txt">End</span>
+                    </button>
+                </div>
+            </div>
 
-<div class="panel mb-5">
+            <!-- TOP STATUS STRIP: GEAR + MAX BADGE (LEFT) | LEFT TURN + NEXUS-X + DATE/TIME + RIGHT TURN (CENTER) | NAV + BLE + SET (RIGHT) -->
+            <div class="w-full h-[54px] px-3 pt-2 flex items-center justify-between z-20">
 
-    <div class="flex flex-wrap justify-between gap-3 mb-4">
+                <!-- Left: Hardware Gear Indicator + MAX Speed Badge -->
+                <div class="flex items-center gap-1">
+                    <div class="flex items-center gap-1 cluster-chip border rounded-lg px-1.5 py-1">
+                        <span id="lbl-gear-title" class="text-[9.5px] font-bold tracking-[0.12em] text-slate-400 sun-text-secondary uppercase">GEAR</span>
+                        <span id="gear-active-big" class="font-mono-lcd text-sm font-extrabold text-amber-400 sun-text-amber leading-none">3</span>
+                    </div>
+                    <div id="gear-display-strip" class="flex items-center gap-0.5 cluster-chip px-1 py-1 rounded-lg border">
+                        <!-- Populated dynamically: OFF, N, 1, 2, 3, 4 -->
+                    </div>
+                    <span id="gear-max-badge" class="hidden xl:inline-block font-mono-lcd text-[9.5px] font-bold text-amber-400 sun-text-amber bg-amber-500/10 border border-amber-500/30 px-1.5 py-1 rounded-md">
+              MAX 70 km/h
+            </span>
+                </div>
+
+                <!-- Center: Left Turn Indicator | NEXUS-X + Live Date & Time | Right Turn Indicator -->
+                <div class="flex items-center gap-2">
+                    <!-- LEFT TURN SIGNAL INDICATOR (Touchable + ArrowLeft + GPIO 25) -->
+                    <button id="btn-left-indicator" onclick="toggleTurnIndicator('LEFT')" title="Left Turn Signal (ArrowLeft / GPIO 25)"
+                            class="w-8 h-8 rounded-lg cluster-chip border flex items-center justify-center transition-all cursor-pointer active:scale-95">
+                        <svg id="svg-left-indicator" class="w-4 h-4 text-slate-500 transition-colors" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M11 4L3 12l8 8v-5h10V9H11V4z" />
+                        </svg>
+                    </button>
+
+                    <!-- Center Branding + Live Date & Time Pill -->
+                    <div class="flex flex-col items-center justify-center min-w-[144px]">
+                        <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-extrabold tracking-[0.2em] text-slate-100 sun-text-primary uppercase leading-none">
+                  NEXUS-X
+                </span>
+                            <span class="text-slate-600 sun-text-muted text-[10px]">•</span>
+                            <span id="cluster-time-val" class="font-mono-lcd text-xs font-extrabold text-sky-300 sun-text-sky leading-none">
+                  16:21
+                </span>
+                        </div>
+                        <span id="cluster-date-val" class="font-mono-lcd text-[9.5px] font-bold tracking-[0.11em] text-slate-400 sun-text-secondary uppercase mt-1">
+                WED 16 DEC 2026
+              </span>
+                    </div>
+
+                    <!-- RIGHT TURN SIGNAL INDICATOR (Touchable + ArrowRight + GPIO 26) -->
+                    <button id="btn-right-indicator" onclick="toggleTurnIndicator('RIGHT')" title="Right Turn Signal (ArrowRight / GPIO 26)"
+                            class="w-8 h-8 rounded-lg cluster-chip border flex items-center justify-center transition-all cursor-pointer active:scale-95">
+                        <svg id="svg-right-indicator" class="w-4 h-4 text-slate-500 transition-colors" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M13 4l8 8-8 8v-5H3V9h10V4z" />
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Right: Touchable NAV Toggle + Bluetooth Button + Settings Gear Button + Exit -->
+                <div class="flex items-center gap-1.5">
+                    <!-- Navigation HUD Toggle -->
+                    <button id="nav-toggle-btn" onclick="cycleNavDisplayMode()" title="Toggle Navigation HUD"
+                            class="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 border border-emerald-400/45 transition-all cursor-pointer">
+                        <svg id="nav-btn-icon" class="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="3 11 22 2 13 21 11 13 3 11" />
+                        </svg>
+                        <span id="nav-mode-text" class="text-[10px] font-bold tracking-wider text-emerald-300 uppercase">
+                NAV
+              </span>
+                    </button>
+
+                    <!-- Touchable Bluetooth Status Button -->
+                    <button id="ble-toggle-btn" onclick="toggleBluetooth()" title="Tap to toggle Bluetooth connection"
+                            class="flex items-center gap-1 px-2 py-1.5 rounded-lg cluster-chip border border-sky-400/40 active:scale-95 transition-all cursor-pointer">
+                        <svg id="ble-icon-svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6.5 6.5l11 11L12 23V1l5.5 5.5-11 11" />
+                            <line id="ble-slash-line" x1="3" y1="3" x2="21" y2="21" stroke="#ef4444" stroke-width="2.8" class="hidden" />
+                        </svg>
+                        <span id="ble-status-text" class="text-[10px] font-bold tracking-wider text-sky-400 uppercase">
+                BLE ON
+              </span>
+                    </button>
+
+                    <!-- Touchscreen Settings Gear Button -->
+                    <button id="btn-open-settings" onclick="toggleSettingsModal(true)" title="Cluster Settings (Language, Theme, Alerts)"
+                            class="flex items-center gap-1 px-2 py-1.5 rounded-lg cluster-chip hover:opacity-90 active:scale-95 border text-slate-200 sun-text-primary transition-all cursor-pointer">
+                        <svg class="w-3.5 h-3.5 text-amber-400 sun-text-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="3" />
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                        </svg>
+                        <span id="lbl-settings-btn" class="text-[10px] font-bold tracking-wider uppercase">SET</span>
+                    </button>
+
+                    <!-- Exit Fullscreen Button (Shown in Fullscreen 5" Kiosk Mode) -->
+                    <button id="exit-kiosk-btn" onclick="toggleKioskMode(false)"
+                            class="hidden px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] font-semibold text-slate-300 hover:text-white cursor-pointer">
+                        Exit
+                    </button>
+                </div>
+            </div>
+
+            <!-- MAIN 3-COLUMN INSTRUMENT PANEL (ALL 4 GAUGES + LIVE NAVIGATION ALWAYS VISIBLE) -->
+            <div class="flex-1 grid grid-cols-12 items-center px-4 pb-2 pt-0.5 relative">
+
+                <!-- LEFT ZONE (3 COLS): CLASSIC ANALOG WATER-LEVEL GAUGE (LOW — FULL) -->
+                <div class="col-span-3 flex flex-col items-center justify-center">
+                    <svg id="water-svg" viewBox="0 0 210 175" class="w-full max-w-[195px] overflow-visible">
+                        <g id="water-ticks-group"></g>
+                        <text x="34" y="142" text-anchor="middle" fill="#dc2626" font-family="Inter, sans-serif" font-size="22" font-weight="700">LOW</text>
+                        <text x="176" y="142" text-anchor="middle" fill="#16a34a" font-family="Inter, sans-serif" font-size="22" font-weight="700">FULL</text>
+                        <!-- Water droplet symbol -->
+                        <g transform="translate(91, 64)">
+                            <path id="water-drop-icon" d="M14 1 C11 7 3 15 3 22 A11 11 0 0 0 25 22 C25 15 17 7 14 1Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5" />
+                            <path d="M9 21 C9 25 12 28 16 27" fill="none" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round" />
+                        </g>
+                        <!-- Red Analog Needle -->
+                        <g id="water-needle" class="analog-needle" transform="rotate(36.4 105 112)">
+                            <polygon points="103,115 107,115 105.7,34 104.3,34" fill="#ef4444" />
+                        </g>
+                        <circle id="water-pivot" cx="105" cy="112" r="7.5" fill="#0f131a" stroke="#e5e7eb" stroke-width="2" />
+                    </svg>
+                    <div class="flex flex-col items-center -mt-1">
+              <span id="water-digital-val" class="font-mono-lcd text-lg font-bold text-slate-100 sun-text-primary">
+                78%
+              </span>
+                        <span id="lbl-water-title" class="text-[10px] font-semibold tracking-[0.18em] text-slate-500 sun-text-secondary uppercase mt-0.5">
+                WATER LEVEL
+              </span>
+                        <span id="water-dte-val" class="font-mono-lcd text-[9.5px] font-semibold text-emerald-400/90 sun-text-emerald mt-0.5">
+                ~142 km
+              </span>
+                    </div>
+                </div>
+
+                <!-- CENTER ZONE (6 COLS): VDO SPEEDOMETER (0–100 KM/H) + LCD SPEED & ODOMETER + LIVE NAVIGATION STRIP -->
+                <div class="col-span-6 flex flex-col items-center justify-between h-full py-0.5 relative">
+                    <!-- VDO Speedometer Dial -->
+                    <svg id="speedo-svg" viewBox="0 0 360 330" class="w-[310px] h-[292px] overflow-visible transition-all duration-200">
+                        <!-- Outer VDO Dial Rim -->
+                        <circle id="vdo-dial-bg" cx="180" cy="172" r="164" fill="#05070a" stroke="#1e2430" stroke-width="2.5" />
+                        <circle id="vdo-dial-inner-ring" cx="180" cy="172" r="157" fill="none" stroke="#121620" stroke-width="1" />
+                        <!-- Speedometer Ticks & Numbers (0 to 100 generated via JS) -->
+                        <g id="vdo-ticks-group"></g>
+                        <g id="vdo-labels-group"></g>
+                        <!-- Upper Center Unit & "VDO" Markings -->
+                        <text id="vdo-unit-top" x="180" y="124" text-anchor="middle" fill="#a8a295" font-family="Inter, sans-serif" font-size="13" font-weight="600" letter-spacing="0.06em">
+                            km/h
+                        </text>
+                        <text id="vdo-brand-mark" x="180" y="140" text-anchor="middle" fill="#57544d" font-family="Inter, sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.22em">
+                            VDO
+                        </text>
+
+                        <!-- Label Above Speed LCD -->
+                        <text id="vdo-unit-lcd" x="180" y="201" text-anchor="middle" fill="#a8a295" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" letter-spacing="0.08em">
+                            km/h
+                        </text>
+
+                        <!-- Upper Recessed LCD Window: Digital Speed (e.g., 37.1) -->
+                        <foreignObject x="132" y="206" width="96" height="26">
+                            <div xmlns="http://www.w3.org/1999/xhtml" class="w-full h-full vdo-lcd-window flex items-center justify-center">
+                  <span id="lcd-speed-val" class="font-mono-lcd text-[15px] font-extrabold text-white">
+                    37.1
+                  </span>
+                            </div>
+                        </foreignObject>
+
+                        <!-- Lower Recessed LCD Window: Digital Odometer (e.g., 01483.1) -->
+                        <foreignObject x="118" y="237" width="124" height="24">
+                            <div xmlns="http://www.w3.org/1999/xhtml" class="w-full h-full vdo-lcd-window flex items-center justify-center gap-1 px-2">
+                  <span id="lcd-odometer-val" class="font-mono-lcd text-[12px] font-extrabold text-slate-200 tracking-wider">
+                    01483.1
+                  </span>
+                                <span id="lcd-odo-unit" class="text-[8.5px] font-bold text-slate-400 uppercase">km</span>
+                            </div>
+                        </foreignObject>
+
+                        <!-- Classic Warm-Orange/Red VDO Analog Pointer Needle -->
+                        <g id="speed-needle" class="analog-needle" transform="rotate(-33.54 180 172)">
+                            <polygon points="176.5,172 183.5,172 182.5,196 177.5,196" fill="#c2410c" />
+                            <polygon points="176.5,172 183.5,172 181.3,30 178.7,30" fill="#f97316" />
+                        </g>
+                        <!-- Center Needle Cap -->
+                        <circle id="vdo-cap-outer" cx="180" cy="172" r="13.5" fill="#0d1017" stroke="#2c3342" stroke-width="2.5" />
+                        <circle id="vdo-cap-inner" cx="180" cy="172" r="4.8" fill="#1e2430" />
+                    </svg>
+
+                    <!-- LIVE MOVEMENT-DRIVEN NAVIGATION HUD STRIP (Directly Below Speedometer) -->
+                    <div id="nav-hud-container" class="w-[376px] nav-hud-bar rounded-xl px-3 py-2 flex flex-col gap-1.5 z-20 -mt-1">
+                        <div class="flex items-center justify-between gap-2.5">
+                            <!-- Turn Arrow + Distance + Street -->
+                            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                                <div id="hud-turn-icon-box" class="w-10 h-10 rounded-lg bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center shrink-0 text-emerald-400 sun-text-emerald">
+                                    <!-- Populated dynamically -->
+                                </div>
+                                <div class="flex flex-col min-w-0 flex-1">
+                                    <div class="flex items-baseline gap-2">
+                                        <span id="hud-turn-dist" class="font-mono-lcd text-lg font-extrabold text-white sun-text-primary leading-none">240 m</span>
+                                        <span id="hud-turn-action" class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400 sun-text-emerald truncate">SLIGHT RIGHT</span>
+                                    </div>
+                                    <span id="hud-street-name" class="text-[11px] font-semibold text-slate-200 sun-text-secondary truncate mt-1">
+                      Anna Salai → Mount Rd
+                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Right: Mini Vector Route Preview + ETA & Remaining Distance -->
+                            <div class="flex items-center gap-2 shrink-0 border-l border-slate-700/60 pl-2.5">
+                                <!-- Compact Live Vector Route Map Thumbnail -->
+                                <div class="w-12 h-10 rounded-md bg-[#060911] sun-mini-map border border-slate-800 overflow-hidden relative shrink-0">
+                                    <svg viewBox="0 0 60 50" class="w-full h-full">
+                                        <path id="mini-route-passed" d="M 22 50 L 26 35" stroke="#475569" stroke-width="3" stroke-linecap="round" fill="none" />
+                                        <path id="mini-route-active" d="M 26 35 L 30 20 L 48 12" stroke="#10b981" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                                        <circle id="mini-dest-dot" cx="48" cy="12" r="3" fill="#ef4444" />
+                                        <g id="mini-vehicle-dot" transform="translate(26, 35)">
+                                            <circle cx="0" cy="0" r="5.5" fill="rgba(2, 132, 199, 0.32)" class="nav-beacon-ring" />
+                                            <circle cx="0" cy="0" r="3" fill="#0284c7" stroke="#ffffff" stroke-width="1" />
+                                        </g>
+                                    </svg>
+                                </div>
+
+                                <!-- ETA & Distance -->
+                                <div class="flex flex-col items-end">
+                                    <span id="hud-eta" class="font-mono-lcd text-xs font-extrabold text-sky-300 sun-text-sky leading-tight">16:32</span>
+                                    <span id="hud-rem-dist" class="font-mono-lcd text-[10px] font-bold text-slate-300 sun-text-primary">4.2 km</span>
+                                    <span id="hud-rem-time" class="text-[9px] font-semibold text-slate-500 sun-text-muted">11 min</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Live Leg Progress Bar -->
+                        <div class="w-full h-1 bg-slate-900 sun-prog-track rounded-full overflow-hidden">
+                            <div id="hud-leg-progress-bar" class="h-full bg-gradient-to-r from-sky-500 to-emerald-500 transition-all duration-150" style="width: 15%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT ZONE (3 COLS): 9V BATTERY GAUGE (LOWERED SLIGHTLY) + ANALOG & DIGITAL ACCELERATOR GAUGE -->
+                <div class="col-span-3 flex flex-col items-center justify-between h-full pt-5 pb-2">
+                    <!-- Top Half: Clean Green 9V Battery Symbol & Voltage Readout (Lowered slightly via pt-5 & mt-1.5) -->
+                    <div class="flex flex-col items-center mt-1.5">
+                        <div class="flex items-center gap-3">
+                            <svg id="battery-svg" viewBox="0 0 64 102" class="w-12 h-[74px]">
+                                <rect id="battery-terminal-rect" x="21" y="2" width="22" height="7" rx="2.5" fill="#22c55e" />
+                                <rect id="battery-shell-rect" x="9" y="10" width="46" height="88" rx="8" fill="#090d14" stroke="#22c55e" stroke-width="4.5" />
+                                <rect id="battery-fill-rect" x="15" y="22" width="34" height="70" rx="4" fill="#22c55e" />
+                                <path id="battery-bolt-path" d="M35 28 L21 56 H32 L29 80 L43 52 H32 Z" fill="#06120a" />
+                            </svg>
+                            <div class="flex flex-col">
+                  <span id="battery-voltage-val" class="font-mono-lcd text-xl font-extrabold text-white sun-text-primary leading-tight">
+                    8.38 V
+                  </span>
+                                <span id="battery-percent-label" class="text-[11px] font-bold text-emerald-400 sun-text-emerald tracking-wide mt-0.5">
+                    93% FULL
+                  </span>
+                                <span id="lbl-battery-title" class="text-[9px] font-semibold tracking-[0.14em] text-slate-500 sun-text-secondary uppercase mt-1">
+                    9V BATTERY
+                  </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Subtle Horizontal Divider -->
+                    <div class="w-36 h-px bg-slate-800/80 sun-divider my-1"></div>
+
+                    <!-- Bottom Half: Analog & Digital Accelerator Scale (0–100%) -->
+                    <div class="flex flex-col items-center">
+                        <svg id="accel-svg" viewBox="0 0 210 140" class="w-full max-w-[185px] overflow-visible">
+                            <g id="accel-ticks-group"></g>
+                            <text id="accel-min-lbl" x="32" y="124" text-anchor="middle" fill="#94a3b8" font-family="Inter, sans-serif" font-size="12" font-weight="700">0</text>
+                            <text id="accel-max-lbl" x="178" y="124" text-anchor="middle" fill="#94a3b8" font-family="Inter, sans-serif" font-size="12" font-weight="700">100</text>
+                            <g id="accel-needle" class="analog-needle" transform="rotate(4.2 105 108)">
+                                <polygon points="103,110 107,110 105.6,34 104.4,34" fill="#f97316" />
+                            </g>
+                            <circle id="accel-pivot" cx="105" cy="108" r="6.5" fill="#0f131a" stroke="#cbd5e1" stroke-width="2" />
+                        </svg>
+                        <div class="flex flex-col items-center -mt-2">
+                <span id="accel-digital-val" class="font-mono-lcd text-base font-extrabold text-white sun-text-primary">
+                  53.0%
+                </span>
+                            <span id="lbl-accel-title" class="text-[9px] font-semibold tracking-[0.16em] text-slate-500 sun-text-secondary uppercase mt-0.5">
+                  ACCELERATOR
+                </span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- TOUCHSCREEN SETTINGS OVERLAY DRAWER (6 Clean Cards — Trip A/B & Test Buttons Removed) -->
+            <div id="settings-modal" class="hidden absolute inset-0 z-40 settings-surface backdrop-blur-md p-4 flex flex-col justify-between">
+                <!-- Settings Header -->
+                <div class="flex items-center justify-between pb-2.5 border-b border-slate-700/50">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-500/45 flex items-center justify-center text-amber-500">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                <circle cx="12" cy="12" r="3" />
+                                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 id="set-modal-title" class="text-sm font-extrabold tracking-wider uppercase">
+                                NEXUS-X CLUSTER SETTINGS
+                            </h3>
+                            <p id="set-modal-sub" class="text-[11px] opacity-75">
+                                Language, Time Format, Display Theme & Safety Thresholds
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Modal View Tabs: Settings vs About & Guide + Done Button -->
+                    <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-1 p-1 rounded-lg border border-slate-700/60 bg-slate-900/40">
+                            <button id="tab-btn-settings" onclick="switchSettingsTab('settings')"
+                                    class="px-3 py-1 rounded-md text-xs font-extrabold uppercase tracking-wide transition cursor-pointer">
+                                Settings
+                            </button>
+                            <button id="tab-btn-about" onclick="switchSettingsTab('about')"
+                                    class="px-3 py-1 rounded-md text-xs font-extrabold uppercase tracking-wide transition cursor-pointer">
+                                About & Guide
+                            </button>
+                        </div>
+                        <button onclick="toggleSettingsModal(false)"
+                                class="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold uppercase tracking-wider cursor-pointer shadow-sm">
+                            <span id="set-done-btn">Done ✓</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TAB 1: SETTINGS GRID (2 Rows x 3 Columns — Clean 6-Card Grid) -->
+                <div id="settings-tab-panel" class="grid grid-cols-3 gap-3 my-auto py-1">
+
+                    <!-- Card 1: Language Switcher (English / தமிழ்) -->
+                    <div class="settings-card border rounded-xl p-3 flex flex-col justify-between">
+              <span id="set-lang-label" class="text-[10px] font-bold uppercase tracking-wider opacity-70">
+                LANGUAGE / மொழி
+              </span>
+                        <div class="grid grid-cols-2 gap-1.5 mt-2">
+                            <button id="btn-lang-en" onclick="setClusterLanguage('en')"
+                                    class="py-2.5 rounded-lg text-xs font-extrabold border transition cursor-pointer">
+                                English
+                            </button>
+                            <button id="btn-lang-ta" onclick="setClusterLanguage('ta')"
+                                    class="py-2.5 rounded-lg text-xs font-extrabold border transition cursor-pointer">
+                                தமிழ்
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Clock Format (24H / 12H) -->
+                    <div class="settings-card border rounded-xl p-3 flex flex-col justify-between">
+              <span id="set-time-label" class="text-[10px] font-bold uppercase tracking-wider opacity-70">
+                CLOCK FORMAT
+              </span>
+                        <div class="grid grid-cols-2 gap-1.5 mt-2">
+                            <button id="btn-time-24" onclick="setClockFormat(true)"
+                                    class="py-2.5 rounded-lg text-xs font-extrabold border transition cursor-pointer">
+                                24-Hour
+                            </button>
+                            <button id="btn-time-12" onclick="setClockFormat(false)"
+                                    class="py-2.5 rounded-lg text-xs font-extrabold border transition cursor-pointer">
+                                12-Hour
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Display Theme (Night Cockpit / Outdoor Sunlight Daylight) -->
+                    <div class="settings-card border rounded-xl p-3 flex flex-col justify-between">
+              <span id="set-theme-label" class="text-[10px] font-bold uppercase tracking-wider opacity-70">
+                DISPLAY THEME
+              </span>
+                        <div class="grid grid-cols-2 gap-1.5 mt-2">
+                            <button id="btn-theme-night" onclick="setDisplayTheme('night')"
+                                    class="py-2.5 rounded-lg text-xs font-extrabold border transition cursor-pointer">
+                                Night Dark
+                            </button>
+                            <button id="btn-theme-sun" onclick="setDisplayTheme('sunlight')"
+                                    class="py-2.5 rounded-lg text-xs font-extrabold border transition cursor-pointer">
+                                Sunlight
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Card 4: Speed & Distance Units (km/h vs mph) -->
+                    <div class="settings-card border rounded-xl p-3 flex flex-col justify-between">
+              <span id="set-unit-label" class="text-[10px] font-bold uppercase tracking-wider opacity-70">
+                SPEED & DISTANCE UNITS
+              </span>
+                        <div class="grid grid-cols-2 gap-1.5 mt-2">
+                            <button id="btn-unit-kmh" onclick="setSpeedUnit('kmh')"
+                                    class="py-2.5 rounded-lg text-xs font-extrabold border transition cursor-pointer">
+                                km/h • km
+                            </button>
+                            <button id="btn-unit-mph" onclick="setSpeedUnit('mph')"
+                                    class="py-2.5 rounded-lg text-xs font-extrabold border transition cursor-pointer">
+                                mph • mi
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Card 5: Speed Limit Alert Threshold -->
+                    <div class="settings-card border rounded-xl p-3 flex flex-col justify-between">
+                        <div class="flex justify-between items-center">
+                <span id="set-spdlimit-label" class="text-[10px] font-bold uppercase tracking-wider opacity-70">
+                  SPEED LIMIT ALERT
+                </span>
+                            <span id="set-spdlimit-val" class="font-mono-lcd text-xs font-extrabold text-amber-500">70 km/h</span>
+                        </div>
+                        <div class="grid grid-cols-4 gap-1 mt-2">
+                            <button onclick="setSpeedLimitAlert(0)" class="spd-lim-btn py-2 rounded-lg text-[11px] font-bold border cursor-pointer" data-lim="0">OFF</button>
+                            <button onclick="setSpeedLimitAlert(40)" class="spd-lim-btn py-2 rounded-lg text-[11px] font-bold border cursor-pointer" data-lim="40">40</button>
+                            <button onclick="setSpeedLimitAlert(60)" class="spd-lim-btn py-2 rounded-lg text-[11px] font-bold border cursor-pointer" data-lim="60">60</button>
+                            <button onclick="setSpeedLimitAlert(70)" class="spd-lim-btn py-2 rounded-lg text-[11px] font-bold border cursor-pointer" data-lim="70">70</button>
+                        </div>
+                    </div>
+
+                    <!-- Card 6: Low Battery & Water Warning Thresholds -->
+                    <div class="settings-card border rounded-xl p-3 flex flex-col justify-between">
+              <span id="set-alerts-label" class="text-[10px] font-bold uppercase tracking-wider opacity-70">
+                SAFETY WARNINGS
+              </span>
+                        <div class="flex flex-col gap-1.5 mt-1.5 text-xs">
+                            <div class="flex items-center justify-between">
+                                <span id="set-lowbatt-txt" class="font-semibold opacity-80">Low 9V Alert:</span>
+                                <button onclick="cycleLowBattThreshold()" id="btn-lowbatt-val"
+                                        class="px-2.5 py-1 rounded bg-emerald-500/15 border border-emerald-500/40 font-mono-lcd text-[11px] font-bold text-emerald-500 cursor-pointer">
+                                    < 6.50 V
+                                </button>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span id="set-lowwater-txt" class="font-semibold opacity-80">Low Water Alert:</span>
+                                <button onclick="cycleLowWaterThreshold()" id="btn-lowwater-val"
+                                        class="px-2.5 py-1 rounded bg-amber-500/15 border border-amber-500/40 font-mono-lcd text-[11px] font-bold text-amber-500 cursor-pointer">
+                                    < 20%
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- TAB 2: ABOUT & CLUSTER GUIDE PANEL (Short, Easy-to-Understand Bilingual Explanations) -->
+                <div id="about-tab-panel" class="hidden grid grid-cols-2 gap-2.5 my-auto py-1">
+                    <!-- Guide 1: Orange Arc & 40/70 Markers -->
+                    <div class="settings-card border rounded-xl p-2.5 flex items-start gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-500/50 flex items-center justify-center shrink-0 text-amber-500 font-mono-lcd text-xs font-extrabold">
+                            70
+                        </div>
+                        <div class="min-w-0">
+                            <h4 id="about-card1-title" class="text-[11px] font-extrabold text-amber-500 uppercase tracking-wide">
+                                Orange Arc & 40 / 70 Speed Marks
+                            </h4>
+                            <p id="about-card1-desc" class="text-[11px] leading-snug opacity-85 mt-0.5">
+                                The glowing orange arc shows your active gear's max speed (G1: 20, G2: 40, G3: 70, G4: 100 km/h). Amber ticks at 40 & 70 mark city and highway speed zones.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Guide 2: Gears & Speed Calculation -->
+                    <div class="settings-card border rounded-xl p-2.5 flex items-start gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-500/50 flex items-center justify-center shrink-0 text-sky-400 font-mono-lcd text-xs font-extrabold">
+                            G1-4
+                        </div>
+                        <div class="min-w-0">
+                            <h4 id="about-card2-title" class="text-[11px] font-extrabold text-sky-400 uppercase tracking-wide">
+                                Gears & Accelerator Speed
+                            </h4>
+                            <p id="about-card2-desc" class="text-[11px] leading-snug opacity-85 mt-0.5">
+                                In OFF or Neutral (N), speed stays 0.0 km/h. In Gears 1–4, speed scales smoothly as Accelerator % × Gear Max Speed.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Guide 3: Water & 9V Battery Colors -->
+                    <div class="settings-card border rounded-xl p-2.5 flex items-start gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/50 flex items-center justify-center shrink-0 text-emerald-400 font-mono-lcd text-xs font-extrabold">
+                            9V
+                        </div>
+                        <div class="min-w-0">
+                            <h4 id="about-card3-title" class="text-[11px] font-extrabold text-emerald-400 uppercase tracking-wide">
+                                Water & 9V Battery Health
+                            </h4>
+                            <p id="about-card3-desc" class="text-[11px] leading-snug opacity-85 mt-0.5">
+                                9V Battery turns Green (>7.5V), Amber (6.5–7.5V), or Red (<6.5V). Water turns Red and shows remaining range (~km) when low.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Guide 4: Navigation & BLE Caller ID -->
+                    <div class="settings-card border rounded-xl p-2.5 flex items-start gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-purple-500/20 border border-purple-500/50 flex items-center justify-center shrink-0 text-purple-400 font-mono-lcd text-xs font-extrabold">
+                            BLE
+                        </div>
+                        <div class="min-w-0">
+                            <h4 id="about-card4-title" class="text-[11px] font-extrabold text-purple-400 uppercase tracking-wide">
+                                Live Navigation & Caller Banner
+                            </h4>
+                            <p id="about-card4-desc" class="text-[11px] leading-snug opacity-85 mt-0.5">
+                                Turn distances count down as you move and advance automatically. Incoming Bluetooth calls pop up at the top without hiding gauges.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- EXTERNAL HARDWARE, INDICATORS, CALLER ID & NAVIGATION SIMULATOR (OUTSIDE 5" DISPLAY) -->
+<div class="non-kiosk-ui w-full max-w-[800px] mt-4 bg-[#101520] border border-slate-800 rounded-xl p-4">
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-800">
         <div>
-            <p class="muted text-sm">Navigation status</p>
-            <p id="navigationStatus" class="text-yellow-400 font-bold">
-                Navigation stopped
+            <h2 class="text-xs font-bold tracking-wider text-slate-200 uppercase">
+                ESP32 Hardware, Turn Indicators, BLE Call & Navigation Test Bench
+            </h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">
+                Simulates <code class="text-sky-300">GPIO 34</code> (Water), <code class="text-sky-300">GPIO 35</code> (Accel), <code class="text-sky-300">GPIO 4</code> (Gear), <code class="text-emerald-300">GPIO 25/26</code> (Indicators), and <code class="text-emerald-300">BLE Nav + Caller ID</code>.
             </p>
         </div>
-
-        <div>
-            <p class="muted text-sm">Android BLE</p>
-            <p id="bleStatus" class="text-yellow-400 font-bold">
-                Disconnected
-            </p>
+        <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="toggleTurnIndicator('LEFT')"
+                    class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 text-xs font-semibold cursor-pointer">
+                ◀ Left
+            </button>
+            <button onclick="toggleTurnIndicator('RIGHT')"
+                    class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 text-xs font-semibold cursor-pointer">
+                Right ▶
+            </button>
+            <button onclick="toggleTurnIndicator('HAZARD')"
+                    class="px-2.5 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-400/40 text-red-300 text-xs font-semibold cursor-pointer">
+                Hazard
+            </button>
+            <button onclick="simulateIncomingCall()"
+                    class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/45 text-sky-300 text-xs font-semibold cursor-pointer">
+                Simulate BLE Caller
+            </button>
+            <button onclick="pressHardwareGearButton()"
+                    class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 text-xs font-semibold cursor-pointer">
+                GPIO 4: Gear Shift
+            </button>
+            <button onclick="resetHardwareDefaults()"
+                    class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-semibold cursor-pointer">
+                Reset
+            </button>
         </div>
     </div>
 
-    <div class="mb-4">
-        <label class="muted block mb-2">Destination</label>
-        <input
-            id="destinationInput"
-            type="text"
-            placeholder="Enter destination"
-        >
+    <!-- Hardware Sliders Row -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+        <!-- GPIO 35 Accelerator Potentiometer -->
+        <div class="bg-[#0b0f17] border border-slate-800/90 rounded-lg p-3">
+            <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-slate-400 font-medium">GPIO 35 Accelerator</span>
+                <span id="ctrl-accel-label" class="font-mono-lcd font-bold text-sky-400">53.0%</span>
+            </div>
+            <input id="ctrl-accel-slider" type="range" min="0" max="100" step="0.5" value="53"
+                   oninput="onHardwareAccelInput(this.value)"
+                   class="w-full accent-sky-400 cursor-pointer" />
+        </div>
+
+        <!-- GPIO 34 Water-Level Sensor (ADC) -->
+        <div class="bg-[#0b0f17] border border-slate-800/90 rounded-lg p-3">
+            <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-slate-400 font-medium">GPIO 34 Water-Level Sensor (ADC)</span>
+                <span id="ctrl-water-label" class="font-mono-lcd font-bold text-emerald-400">78%</span>
+            </div>
+            <input id="ctrl-water-slider" type="range" min="0" max="100" step="1" value="78"
+                   oninput="onHardwareWaterInput(this.value)"
+                   class="w-full accent-emerald-400 cursor-pointer" />
+        </div>
+
+        <!-- INA219 9V Battery Sensor -->
+        <div class="bg-[#0b0f17] border border-slate-800/90 rounded-lg p-3">
+            <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-slate-400 font-medium">INA219 9V Battery</span>
+                <span id="ctrl-batt-label" class="font-mono-lcd font-bold text-emerald-400">8.38 V</span>
+            </div>
+            <input id="ctrl-batt-slider" type="range" min="0" max="9" step="0.01" value="8.38"
+                   oninput="onHardwareBatteryInput(this.value)"
+                   class="w-full accent-emerald-400 cursor-pointer" />
+        </div>
     </div>
 
-    <div class="flex flex-wrap gap-3 mb-5">
-        <button class="primary" onclick="startNavigation()">
-            Start Navigation
-        </button>
+    <!-- Navigation Route Controls Row -->
+    <div class="bg-[#0b0f17] border border-emerald-500/25 rounded-lg p-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+            <span class="text-[11px] font-bold tracking-wider text-emerald-400 uppercase">Active Route:</span>
+            <select id="nav-route-select" onchange="selectNavRoutePreset(this.value)"
+                    class="bg-[#131a29] border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-200 focus:outline-none focus:border-emerald-400 cursor-pointer">
+                <option value="chennai">Chennai Central (4.2 km)</option>
+                <option value="guindy">Guindy Tech Park (6.8 km)</option>
+                <option value="marina">Marina Beach Loop (9.5 km)</option>
+            </select>
 
-        <button class="danger" onclick="stopNavigation()">
-            Stop Navigation
-        </button>
+            <button onclick="advanceNavManeuver()"
+                    class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/45 text-emerald-300 text-xs font-semibold transition cursor-pointer">
+                Next Turn Step →
+            </button>
+        </div>
 
-        <button class="bg-slate-700 text-white" onclick="speakCurrentInstruction()">
-            Voice Instruction
-        </button>
+        <label class="flex items-center gap-2 text-xs font-medium text-slate-300 cursor-pointer">
+            <input id="nav-auto-advance-chk" type="checkbox" checked onchange="toggleNavAutoAdvance(this.checked)"
+                   class="w-4 h-4 accent-emerald-400 rounded cursor-pointer" />
+            <span>Move Navigation Automatically with Speed</span>
+        </label>
     </div>
-
-    <div class="bg-slate-900 rounded-xl p-4 mb-4">
-        <p class="muted text-sm">Next instruction</p>
-
-        <h2 id="navInstruction" class="text-2xl font-bold text-cyan-300">
-            Waiting for navigation
-        </h2>
-
-        <p id="navRoad" class="muted mt-2">No road information</p>
-
-        <p class="text-xl text-green-300 mt-3">
-            <span id="navDistance">--</span>
-        </p>
-
-        <p class="muted mt-2">
-            Destination: <span id="navDestination">--</span>
-        </p>
-    </div>
-
-    <div id="map"></div>
-
 </div>
 
-<!-- GPS INFORMATION -->
-
-<div class="panel mb-5">
-    <h2 class="text-lg font-bold mb-3">GPS Information</h2>
-
-    <p>Latitude: <span id="latitude">--</span></p>
-    <p>Longitude: <span id="longitude">--</span></p>
-    <p>Heading: <span id="heading">--</span></p>
-    <p>GPS accuracy: <span id="gpsAccuracy">--</span></p>
-</div>
-
-<!-- FIREBASE -->
-
-<script type="module">
-
-import { initializeApp }
-    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-
-import {
-    getDatabase,
-    ref,
-    onValue
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
-// ============================================
-// FIREBASE CONFIGURATION
-// ============================================
-
-// Insert your existing Firebase project configuration here.
-// Do not put private service-account credentials in this file.
-
-const char* WIFI_SSID = "BSNL-FTTH-ANTINAPANDIMA-2.4G";
-const char* WIFI_PASSWORD = "iaNA@6436";
-
-// =====================================
-// FIREBASE CONFIGURATION
-// =====================================
-
-const char* FIREBASE_API_KEY = "AIzaSyBG2JoUlOjpn2mAzj9gJpZ2UH5hODZ4rfs";
-const char* FIREBASE_EMAIL = "athinaka.ece2023@citchennai.net";
-const char* FIREBASE_PASSWORD = "amma@1915";
-
-const char* FIREBASE_DATABASE_URL =
-"https://nexus-x-87a5e-default-rtdb.asia-southeast1.firebasedatabase.app";
-
-let firebaseReady = false;
-
-try {
-
-    const app = initializeApp(firebaseConfig);
-
-    const database = getDatabase(app);
-
-    const vehicleRef = ref(
-        database,
-        "vehicles/nexusX/live"
-    );
-
-    onValue(
-        vehicleRef,
-        (snapshot) => {
-
-            const data = snapshot.val();
-
-            if (!data) {
-                document.getElementById("firebaseStatus").textContent =
-                    "Firebase connected - no vehicle data";
-                return;
-            }
-
-            document.getElementById("speed").textContent =
-                Number(data.speed ?? 0).toFixed(1);
-
-            document.getElementById("fuel").textContent =
-                data.fuelPercent ?? 0;
-
-            document.getElementById("battery").textContent =
-                Number(data.batteryVoltage ?? 0).toFixed(2);
-
-            document.getElementById("accelerator").textContent =
-                Number(data.acceleratorPercent ?? 0).toFixed(1);
-
-            document.getElementById("current").textContent =
-                Number(data.current_mA ?? 0).toFixed(2);
-
-            document.getElementById("gear").textContent =
-                data.gear ?? "--";
-
-            document.getElementById("maxSpeed").textContent =
-                data.gearMaxSpeed ?? 0;
-
-            document.getElementById("fuelRaw").textContent =
-                data.fuelRaw ?? "--";
-
-            document.getElementById("firebaseStatus").textContent =
-                "Firebase LIVE";
-
-            document.getElementById("firebaseStatus").className =
-                "text-green-400";
-
-            firebaseReady = true;
-
-        },
-        (error) => {
-
-            console.error("Firebase error:", error);
-
-            document.getElementById("firebaseStatus").textContent =
-                "Firebase error: " + error.message;
-
-            document.getElementById("firebaseStatus").className =
-                "text-red-400";
-        }
-    );
-
-} catch (error) {
-
-    console.error(error);
-
-    document.getElementById("firebaseStatus").textContent =
-        "Firebase configuration error";
-}
-
-</script>
-
-<!-- NAVIGATION JAVASCRIPT -->
-
+<!-- HARDWARE, INDICATORS, LOCALIZATION & NAVIGATION SYNCHRONIZED JAVASCRIPT ENGINE -->
 <script>
+    function getEl(id) {
+      return document.getElementById(id);
+    }
 
-// ============================================
-// GLOBAL NAVIGATION VARIABLES
-// ============================================
-
-let map;
-
-let currentPosition = null;
-
-let lastPosition = null;
-
-let currentRoute = null;
-
-let navigationSteps = [];
-
-let currentStepIndex = 0;
-
-let destination = null;
-
-let headingDeg = null;
-
-let navigationActive = false;
-
-let watchId = null;
-
-let lastSentStep = -1;
-
-let lastSentDistance = -1;
-
-let lastNavigationPayload = null;
-
-// ============================================
-// MAP INITIALIZATION
-// ============================================
-
-map = new maplibregl.Map({
-
-    container: "map",
-
-    style: {
-        version: 8,
-        sources: {
-            osm: {
-                type: "raster",
-                tiles: [
-                    "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-                ],
-                tileSize: 256,
-                attribution: "© OpenStreetMap contributors"
-            }
+    // Bilingual Localization Dictionary: English ('en') & Tamil ('ta')
+    const I18N = {
+      en: {
+        gear: 'GEAR',
+        waterLevel: 'WATER LEVEL',
+        battery9v: '9V BATTERY',
+        accelerator: 'ACCELERATOR',
+        full: 'FULL',
+        navOn: 'NAV',
+        navOff: 'OFF',
+        bleOn: 'BLE ON',
+        bleOff: 'BLE OFF',
+        setBtn: 'SET',
+        incomingCall: 'BLE INCOMING CALL',
+        activeCall: 'ACTIVE CALL',
+        answer: 'Answer',
+        end: 'End',
+        settingsTitle: 'NEXUS-X CLUSTER SETTINGS',
+        settingsSub: 'Language, Time Format, Display Theme & Safety Thresholds',
+        tabSettings: 'Settings',
+        tabAbout: 'About & Guide',
+        doneBtn: 'Done ✓',
+        langLabel: 'LANGUAGE / மொழி',
+        timeLabel: 'CLOCK FORMAT',
+        themeLabel: 'DISPLAY THEME',
+        unitLabel: 'SPEED & DISTANCE UNITS',
+        spdLimitLabel: 'SPEED LIMIT ALERT',
+        alertsLabel: 'SAFETY WARNINGS',
+        lowBattTxt: 'Low 9V Alert:',
+        lowWaterTxt: 'Low Water Alert:',
+        aboutCard1Title: 'Orange Arc & 40 / 70 Speed Marks',
+        aboutCard1Desc: "The glowing orange arc shows your active gear's max speed (G1: 20, G2: 40, G3: 70, G4: 100 km/h). Amber ticks at 40 & 70 mark city and highway speed zones.",
+        aboutCard2Title: 'Gears & Accelerator Speed',
+        aboutCard2Desc: 'In OFF or Neutral (N), speed stays 0.0 km/h. In Gears 1–4, speed scales smoothly as Accelerator % × Gear Max Speed.',
+        aboutCard3Title: 'Water & 9V Battery Health',
+        aboutCard3Desc: '9V Battery turns Green (>7.5V), Amber (6.5–7.5V), or Red (<6.5V). Water turns Red and shows remaining range (~km) when low.',
+        aboutCard4Title: 'Live Navigation & Caller Banner',
+        aboutCard4Desc: 'Turn distances count down as you move and advance automatically. Incoming Bluetooth calls pop up at the top without hiding gauges.',
+        footerNote: 'NEXUS-X v2.4 • 800 × 480 5" Embedded Cluster • ESP32 Dual-BLE + Serial 115200',
+        actions: {
+          STRAIGHT: 'KEEP STRAIGHT',
+          SLIGHT_RIGHT: 'SLIGHT RIGHT',
+          RIGHT: 'TURN RIGHT',
+          LEFT: 'TURN LEFT',
+          SLIGHT_LEFT: 'SLIGHT LEFT',
+          ROUNDABOUT: '2ND EXIT',
+          ARRIVED: 'ARRIVING'
         },
-        layers: [
-            {
-                id: "osm",
-                type: "raster",
-                source: "osm"
-            }
+        days: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
+        months: ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
+      },
+      ta: {
+        gear: 'கியர்',
+        waterLevel: 'எரிபொருள்',
+        battery9v: '9V பேட்டரி',
+        accelerator: 'ஆக்ஸிலரேட்டர்',
+        full: 'நிரம்பியது',
+        navOn: 'வழி',
+        navOff: 'நிறுத்து',
+        bleOn: 'BLE இயக்கத்தில்',
+        bleOff: 'BLE நிறுத்தம்',
+        setBtn: 'அமைப்பு',
+        incomingCall: 'புளூடூத் அழைப்பு',
+        activeCall: 'அழைப்பில் உள்ளது',
+        answer: 'ஏற்கவும்',
+        end: 'துண்டி',
+        settingsTitle: 'NEXUS-X அமைப்புகள்',
+        settingsSub: 'மொழி, நேரம், திரை தீம் & பாதுகாப்பு எச்சரிக்கைகள்',
+        tabSettings: 'அமைப்புகள்',
+        tabAbout: 'விவரம் & வழிகாட்டி',
+        doneBtn: 'முடிந்தது ✓',
+        langLabel: 'மொழி / LANGUAGE',
+        timeLabel: 'நேர வடிவம்',
+        themeLabel: 'திரை தீம்',
+        unitLabel: 'வேகம் & தூர அலகுகள்',
+        spdLimitLabel: 'வேக வரம்பு எச்சரிக்கை',
+        alertsLabel: 'பாதுகாப்பு எச்சரிக்கைகள்',
+        lowBattTxt: 'குறைந்த 9V எச்சரிக்கை:',
+        lowWaterTxt: 'குறைந்த எரிபொருள்:',
+        aboutCard1Title: 'ஆரஞ்சு வளைவு & 40 / 70 வேகக் குறிகள்',
+        aboutCard1Desc: 'ஆரஞ்சு வளைவு தற்போதைய கியரின் அதிகபட்ச வேகத்தைக் காட்டும் (G1: 20, G2: 40, G3: 70, G4: 100 km/h). 40 & 70 குறிகள் நகர மற்றும் நெடுஞ்சாலை வேக வரம்புகள்.',
+        aboutCard2Title: 'கியர் & ஆக்ஸிலரேட்டர் வேகம்',
+        aboutCard2Desc: 'OFF அல்லது N நிலையில் வேகம் 0.0 km/h ஆக இருக்கும். கியர் 1–4 இல் ஆக்ஸிலரேட்டர் % × கியர் அதிகபட்ச வேகம் கணக்கிடப்படும்.',
+        aboutCard3Title: 'எரிபொருள் & 9V பேட்டரி நிலை',
+        aboutCard3Desc: '9V பேட்டரி பச்சை (>7.5V), மஞ்சள் (6.5–7.5V), சிவப்பு (<6.5V) நிறங்களில் காட்டும். எரிபொருள் குறைந்தால் சிவப்பாகி மீதமுள்ள தூரத்தைக் காட்டும்.',
+        aboutCard4Title: 'நேரடி வழிகாட்டி & அழைப்பு அறிவிப்பு',
+        aboutCard4Desc: 'வாகனம் நகரும்போது திருப்ப தூரம் தானாகக் குறையும். புளூடூத் அழைப்புகள் மீட்டர்களை மறைக்காமல் மேலே தோன்றும்.',
+        footerNote: 'NEXUS-X v2.4 • 800 × 480 டிஜிட்டல் மீட்டர் • ESP32 Dual-BLE + Serial 115200',
+        actions: {
+          STRAIGHT: 'நேராக செல்லவும்',
+          SLIGHT_RIGHT: 'லேசாக வலதுபுறம்',
+          RIGHT: 'வலதுபுறம் திரும்பவும்',
+          LEFT: 'இடதுபுறம் திரும்பவும்',
+          SLIGHT_LEFT: 'லேசாக இடதுபுறம்',
+          ROUNDABOUT: '2-வது வெளியேற்றம்',
+          ARRIVED: 'இலக்கை அடைந்தீர்கள்'
+        },
+        days: ['ஞாயிறு', 'திங்கள்', 'செவ்வாய்', 'புதன்', 'வியாழன்', 'வெள்ளி', 'சனி'],
+        months: ['ஜன', 'பிப்', 'மார்', 'ஏப்', 'மே', 'ஜூன்', 'ஜூலை', 'ஆக', 'செப்', 'அக்', 'நவ', 'டிச']
+      }
+    };
+
+    // Exact Gear Definitions matching ESP32 Arduino sketch
+    const GEAR_CONFIG = {
+      '-1': { label: 'OFF', short: 'OFF', maxSpeed: 0.0 },
+      '0':  { label: 'NEUTRAL', short: 'N', maxSpeed: 0.0 },
+      '1':  { label: 'GEAR 1', short: '1', maxSpeed: 20.0 },
+      '2':  { label: 'GEAR 2', short: '2', maxSpeed: 40.0 },
+      '3':  { label: 'GEAR 3', short: '3', maxSpeed: 70.0 },
+      '4':  { label: 'GEAR 4', short: '4', maxSpeed: 100.0 }
+    };
+    const GEAR_DISPLAY_ORDER = ['-1', '0', '1', '2', '3', '4'];
+
+    // Turn-by-Turn Vector Arrow SVG Library
+    const TURN_ARROWS = {
+      STRAIGHT: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>`,
+      SLIGHT_RIGHT: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19v-5.5a4 4 0 0 1 1.17-2.83L17 4"/><path d="M12 4h5v5"/></svg>`,
+      RIGHT: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19v-7a3 3 0 0 1 3-3h9"/><path d="M15 5l4 4-4 4"/></svg>`,
+      LEFT: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 19v-7a3 3 0 0 0-3-3H5"/><path d="M9 5L5 9l4 4"/></svg>`,
+      SLIGHT_LEFT: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 19v-5.5a4 4 0 0 0-1.17-2.83L7 4"/><path d="M12 4H7v5"/></svg>`,
+      ROUNDABOUT: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="11" r="4"/><path d="M12 15v5"/><path d="M15.5 9.5L20 6"/><path d="M16 5h4v4"/></svg>`,
+      ARRIVED: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>`
+    };
+
+    // Multi-Step Routes
+    const NAV_ROUTES = {
+      chennai: {
+        destination: 'Chennai Central',
+        totalKm: 4.2,
+        steps: [
+          {
+            direction: 'SLIGHT_RIGHT',
+            distMeters: 240,
+            street: 'Anna Salai -> Mount Rd',
+            vehicleStart: { x: 24, y: 42 },
+            turnPoint: { x: 30, y: 24 },
+            destPoint: { x: 50, y: 10 },
+            passedPath: 'M 20 50 L 24 42',
+            activePath: 'M 24 42 L 30 24 L 50 10'
+          },
+          {
+            direction: 'LEFT',
+            distMeters: 350,
+            street: 'Cathedral Rd -> Greams Rd',
+            vehicleStart: { x: 36, y: 38 },
+            turnPoint: { x: 28, y: 22 },
+            destPoint: { x: 12, y: 12 },
+            passedPath: 'M 42 50 L 36 38',
+            activePath: 'M 36 38 L 28 22 L 12 12'
+          },
+          {
+            direction: 'ROUNDABOUT',
+            distMeters: 280,
+            street: 'EVR Periyar Salai',
+            vehicleStart: { x: 30, y: 42 },
+            turnPoint: { x: 30, y: 24 },
+            destPoint: { x: 42, y: 10 },
+            passedPath: 'M 30 50 L 30 42',
+            activePath: 'M 30 42 L 30 24 L 42 10'
+          },
+          {
+            direction: 'ARRIVED',
+            distMeters: 90,
+            street: 'Chennai Central Station Gate 2',
+            vehicleStart: { x: 26, y: 36 },
+            turnPoint: { x: 42, y: 14 },
+            destPoint: { x: 42, y: 14 },
+            passedPath: 'M 20 50 L 26 36',
+            activePath: 'M 26 36 L 42 14'
+          }
         ]
-    },
-
-    center: [80.2707, 13.0827],
-
-    zoom: 12
-
-});
-
-let routeSourceReady = false;
-
-map.on("load", () => {
-
-    map.addSource("route", {
-        type: "geojson",
-        data: {
-            type: "FeatureCollection",
-            features: []
-        }
-    });
-
-    map.addLayer({
-        id: "route-line",
-        type: "line",
-        source: "route",
-        paint: {
-            "line-color": "#54e8f2",
-            "line-width": 5
-        }
-    });
-
-    routeSourceReady = true;
-
-});
-
-// ============================================
-// ANDROID BLE STATUS
-// ============================================
-
-window.updateAndroidBleStatus = function(status) {
-
-    const connected = status === "CONNECTED";
-
-    document.getElementById("androidStatus").textContent =
-        connected ? "Android BLE connected" : "Android BLE disconnected";
-
-    document.getElementById("bleStatus").textContent =
-        connected ? "Connected" : "Disconnected";
-
-    document.getElementById("bleStatus").className =
-        connected ? "text-green-400 font-bold" :
-                    "text-yellow-400 font-bold";
-};
-
-// ============================================
-// SEND NAVIGATION DATA TO ANDROID
-// ============================================
-
-function sendNavToAndroid(step, metres) {
-
-    const payload = {
-
-        type: "navigation",
-
-        active: true,
-
-        instruction: step.text || "Continue",
-
-        road: step.road || "",
-
-        distance_m: Math.max(
-            0,
-            Math.round(metres || step.distance || 0)
-        ),
-
-        destination: destination?.name || "",
-
-        latitude: lastPosition?.lat ?? null,
-
-        longitude: lastPosition?.lon ?? null,
-
-        heading: headingDeg ?? null,
-
-        updated_at: Date.now()
+      },
+      guindy: {
+        destination: 'Guindy Tech Park',
+        totalKm: 6.8,
+        steps: [
+          {
+            direction: 'STRAIGHT',
+            distMeters: 420,
+            street: 'Sardar Patel Rd -> Guindy Flyover',
+            vehicleStart: { x: 30, y: 42 },
+            turnPoint: { x: 30, y: 20 },
+            destPoint: { x: 48, y: 14 },
+            passedPath: 'M 30 50 L 30 42',
+            activePath: 'M 30 42 L 30 20 L 48 14'
+          },
+          {
+            direction: 'RIGHT',
+            distMeters: 260,
+            street: 'Olympia Tech Park Service Rd',
+            vehicleStart: { x: 26, y: 38 },
+            turnPoint: { x: 30, y: 22 },
+            destPoint: { x: 50, y: 22 },
+            passedPath: 'M 24 50 L 26 38',
+            activePath: 'M 26 38 L 30 22 L 50 22'
+          }
+        ]
+      },
+      marina: {
+        destination: 'Marina Beach Loop',
+        totalKm: 9.5,
+        steps: [
+          {
+            direction: 'SLIGHT_LEFT',
+            distMeters: 380,
+            street: 'Kamarajar Salai Coastal Hwy',
+            vehicleStart: { x: 36, y: 42 },
+            turnPoint: { x: 28, y: 22 },
+            destPoint: { x: 22, y: 10 },
+            passedPath: 'M 40 50 L 36 42',
+            activePath: 'M 36 42 L 28 22 L 22 10'
+          },
+          {
+            direction: 'ARRIVED',
+            distMeters: 110,
+            street: 'Marina Lighthouse Promenade',
+            vehicleStart: { x: 30, y: 36 },
+            turnPoint: { x: 24, y: 12 },
+            destPoint: { x: 24, y: 12 },
+            passedPath: 'M 34 50 L 30 36',
+            activePath: 'M 30 36 L 24 12'
+          }
+        ]
+      }
     };
 
-    lastNavigationPayload = payload;
+    const SAMPLE_CALLERS = [
+      { name: 'Karthik', number: '+91 98765 43210' },
+      { name: 'Appa', number: '+91 94440 11223' },
+      { name: 'Arun Mechanic', number: '+91 97909 55441' }
+    ];
+    let sampleCallerIdx = 0;
 
-    if (
-        window.AndroidBridge &&
-        typeof window.AndroidBridge.sendNavigationUpdate === "function"
-    ) {
-
-        window.AndroidBridge.sendNavigationUpdate(
-            JSON.stringify(payload)
-        );
-
-    } else {
-
-        console.warn("Android BLE bridge unavailable");
-
-    }
-}
-
-// ============================================
-// SEND STOP MESSAGE
-// ============================================
-
-function sendNavStopToAndroid() {
-
-    const payload = {
-
-        type: "navigation",
-
-        active: false,
-
-        updated_at: Date.now()
-
+    // Complete Instrument Cluster State
+    const clusterState = {
+      gear: 3,
+      accelerator: 53.0,
+      speed: 37.1, // Internally stored in km/h
+      water: 78,
+      batteryVoltage: 8.38,
+      odometer: 1483.1, // Internally stored in km
+      bleConnected: true,
+      serialConnected: false,
+      kioskMode: false,
+      turnIndicator: 'OFF',
+      // Navigation State
+      navVisible: true,
+      navAutoAdvance: true,
+      navRouteKey: 'chennai',
+      navStepIndex: 0,
+      navStepTotalMeters: 240,
+      navDirection: 'SLIGHT_RIGHT',
+      navTurnDistMeters: 240,
+      navStreet: 'Anna Salai -> Mount Rd',
+      navRemainingKm: 4.2,
+      navEta: '16:32',
+      navRemMinutes: 11,
+      // Incoming Caller ID State
+      callState: 'IDLE', // 'IDLE' | 'RINGING' | 'ACTIVE'
+      callerName: '',
+      callerNumber: '',
+      // Settings State
+      settingsOpen: false,
+      settingsTab: 'settings', // 'settings' | 'about'
+      lang: 'en',          // 'en' | 'ta'
+      use24Hour: true,
+      theme: 'night',      // 'night' | 'sunlight'
+      unit: 'kmh',         // 'kmh' | 'mph'
+      speedLimitAlert: 70, // 0, 40, 60, 70 (km/h)
+      lowBattAlert: 6.5,   // 6.5, 7.0, 7.5
+      lowWaterAlert: 20     // 15, 20, 25
     };
 
-    if (
-        window.AndroidBridge &&
-        typeof window.AndroidBridge.sendNavigationUpdate === "function"
-    ) {
-
-        window.AndroidBridge.sendNavigationUpdate(
-            JSON.stringify(payload)
-        );
-
+    function polarToXY(cx, cy, radius, angleDeg) {
+      const rad = (angleDeg - 90) * (Math.PI / 180);
+      return {
+        x: cx + radius * Math.cos(rad),
+        y: cy + radius * Math.sin(rad)
+      };
     }
 
-}
+    function describeArc(cx, cy, radius, startAngle, endAngle) {
+      const start = polarToXY(cx, cy, radius, endAngle);
+      const end = polarToXY(cx, cy, radius, startAngle);
+      const largeArcFlag = Math.abs(endAngle - startAngle) <= 180 ? '0' : '1';
+      return `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${radius} ${radius} 0 ${largeArcFlag} 0 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
+    }
 
-// ============================================
-// GPS
-// ============================================
+    /**
+     * Build VDO Speedometer Dial (Adapts tick & numeral contrast to Night vs Sunlight Theme)
+     */
+    function buildVdoSpeedometerDial() {
+      const ticksGroup = getEl('vdo-ticks-group');
+      const labelsGroup = getEl('vdo-labels-group');
+      const speedoSvg = getEl('speedo-svg');
+      if (!ticksGroup || !labelsGroup) return;
 
-function startGPS() {
+      const isSun = clusterState.theme === 'sunlight';
+      ticksGroup.innerHTML = '';
+      labelsGroup.innerHTML = '';
 
-    if (!navigator.geolocation) {
+      const cx = 180;
+      const cy = 172;
+      const startAngle = -130;
+      const endAngle = 130;
+      const totalSpan = endAngle - startAngle;
 
-        alert("GPS is not supported by this device");
+      if (speedoSvg && !getEl('vdo-gear-limit-arc')) {
+        const arcPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        arcPath.setAttribute('id', 'vdo-gear-limit-arc');
+        arcPath.setAttribute('fill', 'none');
+        arcPath.setAttribute('stroke', isSun ? 'rgba(217, 119, 6, 0.38)' : 'rgba(245, 158, 11, 0.25)');
+        arcPath.setAttribute('stroke-width', '5.5');
+        arcPath.setAttribute('stroke-linecap', 'round');
+        speedoSvg.insertBefore(arcPath, ticksGroup);
+      } else {
+        const arcPath = getEl('vdo-gear-limit-arc');
+        if (arcPath) {
+          arcPath.setAttribute('stroke', isSun ? 'rgba(217, 119, 6, 0.38)' : 'rgba(245, 158, 11, 0.25)');
+        }
+      }
 
+      const maxDial = clusterState.unit === 'mph' ? 60 : 100;
+      const stepUnit = 2;
+      const majorStep = 10;
+
+      for (let val = 0; val <= maxDial; val += stepUnit) {
+        const ratio = val / maxDial;
+        const angle = startAngle + ratio * totalSpan;
+        const isMajor = val % majorStep === 0;
+        const isMedium = !isMajor && val % 5 === 0;
+
+        const outerR = 148;
+        const innerR = isMajor ? 128 : isMedium ? 135 : 140;
+        const p1 = polarToXY(cx, cy, outerR, angle);
+        const p2 = polarToXY(cx, cy, innerR, angle);
+
+        const tick = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        tick.setAttribute('x1', p1.x.toFixed(2));
+        tick.setAttribute('y1', p1.y.toFixed(2));
+        tick.setAttribute('x2', p2.x.toFixed(2));
+        tick.setAttribute('y2', p2.y.toFixed(2));
+        tick.setAttribute('stroke', isSun
+          ? (isMajor ? '#090d16' : '#475569')
+          : (isMajor ? '#f3efe6' : '#7b7870'));
+        tick.setAttribute('stroke-width', isMajor ? '3.2' : '1.6');
+        tick.setAttribute('stroke-linecap', 'round');
+        ticksGroup.appendChild(tick);
+
+        if ((clusterState.unit === 'kmh' && (val === 40 || val === 70)) ||
+            (clusterState.unit === 'mph' && (val === 25 || val === 45))) {
+          const markerP1 = polarToXY(cx, cy, 154, angle - 1.5);
+          const markerP2 = polarToXY(cx, cy, 154, angle + 1.5);
+          const marker = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          marker.setAttribute('x1', markerP1.x.toFixed(2));
+          marker.setAttribute('y1', markerP1.y.toFixed(2));
+          marker.setAttribute('x2', markerP2.x.toFixed(2));
+          marker.setAttribute('y2', markerP2.y.toFixed(2));
+          marker.setAttribute('stroke', isSun ? '#d97706' : '#f59e0b');
+          marker.setAttribute('stroke-width', '4.5');
+          ticksGroup.appendChild(marker);
+        }
+
+        if (isMajor) {
+          const labelPos = polarToXY(cx, cy, 110, angle);
+          const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          txt.setAttribute('x', labelPos.x.toFixed(2));
+          txt.setAttribute('y', (labelPos.y + 5).toFixed(2));
+          txt.setAttribute('text-anchor', 'middle');
+          txt.setAttribute('fill', isSun ? '#090d16' : '#f3efe6');
+          txt.setAttribute('font-family', 'Inter, sans-serif');
+          txt.setAttribute('font-size', '14.5');
+          txt.setAttribute('font-weight', '800');
+          txt.textContent = String(val);
+          labelsGroup.appendChild(txt);
+        }
+      }
+    }
+
+    /**
+     * Build Water Dial (Adapts tick contrast to Night vs Sunlight Theme)
+     */
+    function buildWaterDial() {
+      const group = getEl('water-ticks-group');
+      if (!group) return;
+      const isSun = clusterState.theme === 'sunlight';
+      group.innerHTML = '';
+
+      const cx = 105;
+      const cy = 112;
+      const startAngle = -65;
+      const endAngle = 65;
+      const steps = 6;
+
+      for (let i = 0; i <= steps; i++) {
+        const angle = startAngle + (i / steps) * (endAngle - startAngle);
+        const outerR = 82;
+        const innerR = (i === 0 || i === 3 || i === 6) ? 62 : 67;
+        const p1 = polarToXY(cx, cy, outerR, angle);
+        const p2 = polarToXY(cx, cy, innerR, angle);
+
+        const tick = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        tick.setAttribute('x1', p1.x.toFixed(2));
+        tick.setAttribute('y1', p1.y.toFixed(2));
+        tick.setAttribute('x2', p2.x.toFixed(2));
+        tick.setAttribute('y2', p2.y.toFixed(2));
+
+        let color = isSun ? '#090d16' : '#e5e7eb';
+        if (i === 0) color = '#dc2626';
+        if (i === steps) color = '#16a34a';
+
+        tick.setAttribute('stroke', color);
+        tick.setAttribute('stroke-width', (i === 0 || i === steps) ? '5.5' : '3.5');
+        tick.setAttribute('stroke-linecap', 'butt');
+        group.appendChild(tick);
+      }
+    }
+
+    /**
+     * Build Accelerator Dial (Adapts tick contrast to Night vs Sunlight Theme)
+     */
+    function buildAcceleratorDial() {
+      const group = getEl('accel-ticks-group');
+      if (!group) return;
+      const isSun = clusterState.theme === 'sunlight';
+      group.innerHTML = '';
+
+      const cx = 105;
+      const cy = 108;
+      const startAngle = -70;
+      const endAngle = 70;
+
+      for (let pct = 0; pct <= 100; pct += 10) {
+        const angle = startAngle + (pct / 100) * (endAngle - startAngle);
+        const isMajor = pct % 20 === 0;
+        const outerR = 78;
+        const innerR = isMajor ? 63 : 68;
+        const p1 = polarToXY(cx, cy, outerR, angle);
+        const p2 = polarToXY(cx, cy, innerR, angle);
+
+        const tick = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        tick.setAttribute('x1', p1.x.toFixed(2));
+        tick.setAttribute('y1', p1.y.toFixed(2));
+        tick.setAttribute('x2', p2.x.toFixed(2));
+        tick.setAttribute('y2', p2.y.toFixed(2));
+        tick.setAttribute('stroke', pct >= 80
+          ? '#dc2626'
+          : isSun
+            ? (isMajor ? '#090d16' : '#475569')
+            : (isMajor ? '#cbd5e1' : '#64748b'));
+        tick.setAttribute('stroke-width', isMajor ? '3.2' : '1.8');
+        tick.setAttribute('stroke-linecap', 'round');
+        group.appendChild(tick);
+      }
+    }
+
+    /**
+     * Update Live Date & Time in Top Header
+     */
+    function updateDateTimeDisplay() {
+      const now = new Date();
+      const dict = I18N[clusterState.lang] || I18N.en;
+
+      let hours = now.getHours();
+      const mins = String(now.getMinutes()).padStart(2, '0');
+      let timeStr = '';
+
+      if (clusterState.use24Hour) {
+        timeStr = `${String(hours).padStart(2, '0')}:${mins}`;
+      } else {
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        hours = hours % 12 || 12;
+        timeStr = `${hours}:${mins} ${ampm}`;
+      }
+
+      const dayName = dict.days[now.getDay()];
+      const dayNum = String(now.getDate()).padStart(2, '0');
+      const monthName = dict.months[now.getMonth()];
+      const yearNum = now.getFullYear();
+
+      const timeEl = getEl('cluster-time-val');
+      const dateEl = getEl('cluster-date-val');
+      if (timeEl) timeEl.textContent = timeStr;
+      if (dateEl) dateEl.textContent = `${dayName} ${dayNum} ${monthName} ${yearNum}`;
+    }
+
+    function recalculateHardwareSpeed() {
+      const cfg = GEAR_CONFIG[String(clusterState.gear)] || GEAR_CONFIG['-1'];
+      const accelRatio = Math.max(0, Math.min(1, clusterState.accelerator / 100));
+      clusterState.speed = Number((accelRatio * cfg.maxSpeed).toFixed(1));
+    }
+
+    function formatTurnDistance(meters) {
+      if (clusterState.unit === 'mph') {
+        const feet = meters * 3.28084;
+        if (feet >= 1000) return `${(meters / 1609.34).toFixed(1)} mi`;
+        return `${Math.max(0, Math.round(feet))} ft`;
+      }
+      if (meters >= 1000) {
+        return `${(meters / 1000).toFixed(1)} km`;
+      }
+      return `${Math.max(0, Math.round(meters))} m`;
+    }
+
+    /**
+     * Render Left & Right Turn Signal Indicators
+     */
+    function renderTurnIndicators() {
+      const leftBtn = getEl('btn-left-indicator');
+      const rightBtn = getEl('btn-right-indicator');
+      const leftSvg = getEl('svg-left-indicator');
+      const rightSvg = getEl('svg-right-indicator');
+
+      const leftActive = clusterState.turnIndicator === 'LEFT' || clusterState.turnIndicator === 'HAZARD';
+      const rightActive = clusterState.turnIndicator === 'RIGHT' || clusterState.turnIndicator === 'HAZARD';
+
+      if (leftBtn && leftSvg) {
+        if (leftActive) {
+          leftBtn.className = 'w-8 h-8 rounded-lg bg-emerald-500/25 border border-emerald-500 flex items-center justify-center transition-all cursor-pointer active:scale-95';
+          leftSvg.setAttribute('class', 'w-4 h-4 text-emerald-500 indicator-blinking');
+        } else {
+          leftBtn.className = 'w-8 h-8 rounded-lg cluster-chip border flex items-center justify-center transition-all cursor-pointer active:scale-95';
+          leftSvg.setAttribute('class', 'w-4 h-4 text-slate-500 transition-colors');
+        }
+      }
+
+      if (rightBtn && rightSvg) {
+        if (rightActive) {
+          rightBtn.className = 'w-8 h-8 rounded-lg bg-emerald-500/25 border border-emerald-500 flex items-center justify-center transition-all cursor-pointer active:scale-95';
+          rightSvg.setAttribute('class', 'w-4 h-4 text-emerald-500 indicator-blinking');
+        } else {
+          rightBtn.className = 'w-8 h-8 rounded-lg cluster-chip border flex items-center justify-center transition-all cursor-pointer active:scale-95';
+          rightSvg.setAttribute('class', 'w-4 h-4 text-slate-500 transition-colors');
+        }
+      }
+    }
+
+    /**
+     * Render Incoming Bluetooth Caller ID Banner
+     */
+    function renderIncomingCallBanner() {
+      const banner = getEl('incoming-call-banner');
+      if (!banner) return;
+      const dict = I18N[clusterState.lang] || I18N.en;
+
+      if (clusterState.callState === 'IDLE') {
+        banner.classList.add('hidden');
         return;
+      }
+
+      banner.classList.remove('hidden');
+      const statusEl = getEl('call-status-label');
+      const nameEl = getEl('call-caller-name');
+      const ansTxt = getEl('btn-call-answer-txt');
+      const disTxt = getEl('btn-call-dismiss-txt');
+
+      if (statusEl) {
+        statusEl.textContent = clusterState.callState === 'ACTIVE' ? dict.activeCall : dict.incomingCall;
+      }
+      if (nameEl) {
+        const displayCaller = clusterState.callerNumber
+          ? `${clusterState.callerName} (${clusterState.callerNumber})`
+          : clusterState.callerName;
+        nameEl.textContent = displayCaller || 'Incoming Caller';
+      }
+      if (ansTxt) ansTxt.textContent = dict.answer;
+      if (disTxt) disTxt.textContent = dict.end;
     }
 
-    watchId = navigator.geolocation.watchPosition(
+    function simulateIncomingCall() {
+      const sample = SAMPLE_CALLERS[sampleCallerIdx % SAMPLE_CALLERS.length];
+      sampleCallerIdx++;
+      clusterState.callState = 'RINGING';
+      clusterState.callerName = sample.name;
+      clusterState.callerNumber = sample.number;
+      renderIncomingCallBanner();
+    }
 
-        (position) => {
+    function answerSimulatedCall() {
+      clusterState.callState = 'ACTIVE';
+      renderIncomingCallBanner();
+    }
 
-            const lat = position.coords.latitude;
+    function dismissIncomingCall() {
+      clusterState.callState = 'IDLE';
+      clusterState.callerName = '';
+      clusterState.callerNumber = '';
+      renderIncomingCallBanner();
+    }
 
-            const lon = position.coords.longitude;
+    /**
+     * Render Live Turn-by-Turn Navigation Strip & Route Mini-Map
+     */
+    function renderNavigation() {
+      const dict = I18N[clusterState.lang] || I18N.en;
+      const navHud = getEl('nav-hud-container');
+      const speedoSvg = getEl('speedo-svg');
+      const navToggleBtn = getEl('nav-toggle-btn');
+      const navModeText = getEl('nav-mode-text');
+      const navBtnIcon = getEl('nav-btn-icon');
+      const isSun = clusterState.theme === 'sunlight';
 
-            currentPosition = [lon, lat];
-
-            lastPosition = {
-                lat: lat,
-                lon: lon
-            };
-
-            if (position.coords.heading != null) {
-
-                headingDeg = position.coords.heading;
-
-            }
-
-            document.getElementById("latitude").textContent =
-                lat.toFixed(6);
-
-            document.getElementById("longitude").textContent =
-                lon.toFixed(6);
-
-            document.getElementById("heading").textContent =
-                headingDeg == null ? "--" : headingDeg.toFixed(1) + "°";
-
-            document.getElementById("gpsAccuracy").textContent =
-                position.coords.accuracy.toFixed(1) + " m";
-
-            if (map && map.loaded()) {
-
-                map.setCenter(currentPosition);
-
-            }
-
-            if (navigationActive && currentRoute) {
-
-                updateTurn(lat, lon);
-
-            }
-
-        },
-
-        (error) => {
-
-            console.error("GPS error:", error);
-
-            document.getElementById("navigationStatus").textContent =
-                "GPS error: " + error.message;
-
-        },
-
-        {
-            enableHighAccuracy: true,
-            maximumAge: 1000,
-            timeout: 15000
+      if (navHud && speedoSvg) {
+        if (clusterState.navVisible) {
+          navHud.classList.remove('hidden');
+          speedoSvg.setAttribute('class', 'w-[310px] h-[292px] overflow-visible transition-all duration-200');
+          if (navModeText) navModeText.textContent = dict.navOn;
+          if (navBtnIcon) navBtnIcon.setAttribute('class', isSun ? 'w-3.5 h-3.5 text-emerald-700' : 'w-3.5 h-3.5 text-emerald-400');
+          if (navToggleBtn) {
+            navToggleBtn.className = isSun
+              ? 'flex items-center gap-1 px-2 py-1.5 rounded-lg bg-emerald-600/15 hover:bg-emerald-600/25 active:scale-95 border border-emerald-600/50 text-emerald-800 transition-all cursor-pointer'
+              : 'flex items-center gap-1 px-2 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 border border-emerald-400/45 text-emerald-300 transition-all cursor-pointer';
+          }
+        } else {
+          navHud.classList.add('hidden');
+          speedoSvg.setAttribute('class', 'w-[348px] h-[332px] overflow-visible transition-all duration-200');
+          if (navModeText) navModeText.textContent = dict.navOff;
+          if (navBtnIcon) navBtnIcon.setAttribute('class', 'w-3.5 h-3.5 text-slate-400');
+          if (navToggleBtn) {
+            navToggleBtn.className = 'flex items-center gap-1 px-2 py-1.5 rounded-lg cluster-chip active:scale-95 border transition-all cursor-pointer';
+          }
         }
+      }
 
-    );
+      const arrowSvg = TURN_ARROWS[clusterState.navDirection] || TURN_ARROWS.STRAIGHT;
+      const distStr = formatTurnDistance(clusterState.navTurnDistMeters);
+      const actionLabel = (dict.actions && dict.actions[clusterState.navDirection]) || clusterState.navDirection;
 
-}
+      const hudIconBox = getEl('hud-turn-icon-box');
+      if (hudIconBox) hudIconBox.innerHTML = arrowSvg;
 
-// ============================================
-// DESTINATION GEOCODING
-// ============================================
+      const hudDistEl = getEl('hud-turn-dist');
+      if (hudDistEl) hudDistEl.textContent = distStr;
 
-async function findDestination(name) {
+      const hudActionEl = getEl('hud-turn-action');
+      if (hudActionEl) hudActionEl.textContent = actionLabel;
 
-    const url =
-        "https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" +
-        encodeURIComponent(name);
+      const hudStreetEl = getEl('hud-street-name');
+      if (hudStreetEl) hudStreetEl.textContent = clusterState.navStreet;
 
-    const response = await fetch(url);
+      const hudEtaEl = getEl('hud-eta');
+      if (hudEtaEl) hudEtaEl.textContent = clusterState.navEta;
 
-    if (!response.ok) {
-        throw new Error("Destination search failed");
+      const hudRemDistEl = getEl('hud-rem-dist');
+      if (hudRemDistEl) {
+        const remVal = clusterState.unit === 'mph'
+          ? `${(clusterState.navRemainingKm * 0.621371).toFixed(1)} mi`
+          : `${clusterState.navRemainingKm.toFixed(1)} km`;
+        hudRemDistEl.textContent = remVal;
+      }
+
+      const hudRemTimeEl = getEl('hud-rem-time');
+      if (hudRemTimeEl) hudRemTimeEl.textContent = `${Math.max(1, Math.round(clusterState.navRemMinutes))} min`;
+
+      const totalStep = Math.max(50, clusterState.navStepTotalMeters);
+      const ratio = Math.max(0, Math.min(1, 1 - (clusterState.navTurnDistMeters / totalStep)));
+
+      const progBar = getEl('hud-leg-progress-bar');
+      if (progBar) progBar.style.width = `${Math.round(ratio * 100)}%`;
+
+      const routeObj = NAV_ROUTES[clusterState.navRouteKey];
+      const step = routeObj ? routeObj.steps[clusterState.navStepIndex % routeObj.steps.length] : null;
+      if (step) {
+        const passedPath = getEl('mini-route-passed');
+        const activePath = getEl('mini-route-active');
+        const destDot = getEl('mini-dest-dot');
+        const vehDot = getEl('mini-vehicle-dot');
+
+        if (passedPath) passedPath.setAttribute('d', step.passedPath);
+        if (activePath) activePath.setAttribute('d', step.activePath);
+        if (destDot) {
+          destDot.setAttribute('cx', String(step.destPoint.x));
+          destDot.setAttribute('cy', String(step.destPoint.y));
+        }
+        if (vehDot) {
+          const vx = step.vehicleStart.x + (step.turnPoint.x - step.vehicleStart.x) * ratio;
+          const vy = step.vehicleStart.y + (step.turnPoint.y - step.vehicleStart.y) * ratio;
+          vehDot.setAttribute('transform', `translate(${vx.toFixed(1)}, ${vy.toFixed(1)})`);
+        }
+      }
     }
 
-    const results = await response.json();
+    /**
+     * Render Settings Modal Controls & Localized Labels (Settings + About & Dial Guide)
+     */
+    function renderSettingsModal() {
+      const dict = I18N[clusterState.lang] || I18N.en;
+      const isSun = clusterState.theme === 'sunlight';
+      const isAbout = clusterState.settingsTab === 'about';
 
-    if (!results.length) {
-        throw new Error("Destination not found");
+      const activeBtnCls = isSun
+        ? 'bg-sky-600 text-white border-sky-700 shadow-sm'
+        : 'bg-sky-500/25 text-sky-300 border-sky-400/60';
+      const idleBtnCls = isSun
+        ? 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200'
+        : 'bg-[#0b0f17] text-slate-400 border-slate-800 hover:bg-slate-800';
+
+      // Toggle Settings vs About & Guide Panels
+      const settingsPanel = getEl('settings-tab-panel');
+      const aboutPanel = getEl('about-tab-panel');
+      if (settingsPanel) settingsPanel.classList.toggle('hidden', isAbout);
+      if (aboutPanel) aboutPanel.classList.toggle('hidden', !isAbout);
+
+      const tabSetBtn = getEl('tab-btn-settings');
+      const tabAbtBtn = getEl('tab-btn-about');
+      const activeTabCls = isSun
+        ? 'px-2.5 py-1 rounded-md text-[11px] font-extrabold uppercase tracking-wide transition cursor-pointer bg-sky-600 text-white shadow-sm'
+        : 'px-2.5 py-1 rounded-md text-[11px] font-extrabold uppercase tracking-wide transition cursor-pointer bg-sky-500/30 text-sky-200 border border-sky-400/50';
+      const idleTabCls = isSun
+        ? 'px-2.5 py-1 rounded-md text-[11px] font-extrabold uppercase tracking-wide transition cursor-pointer text-slate-600 hover:text-slate-900'
+        : 'px-2.5 py-1 rounded-md text-[11px] font-extrabold uppercase tracking-wide transition cursor-pointer text-slate-400 hover:text-slate-200';
+
+      if (tabSetBtn) {
+        tabSetBtn.textContent = dict.tabSettings;
+        tabSetBtn.className = !isAbout ? activeTabCls : idleTabCls;
+      }
+      if (tabAbtBtn) {
+        tabAbtBtn.textContent = dict.tabAbout;
+        tabAbtBtn.className = isAbout ? activeTabCls : idleTabCls;
+      }
+
+      const mapText = {
+        'set-modal-title': dict.settingsTitle,
+        'set-modal-sub': dict.settingsSub,
+        'tab-btn-settings': dict.tabSettings,
+        'tab-btn-about': dict.tabAbout,
+        'set-done-btn': dict.doneBtn,
+        'set-lang-label': dict.langLabel,
+        'set-time-label': dict.timeLabel,
+        'set-theme-label': dict.themeLabel,
+        'set-unit-label': dict.unitLabel,
+        'set-spdlimit-label': dict.spdLimitLabel,
+        'set-alerts-label': dict.alertsLabel,
+        'set-lowbatt-txt': dict.lowBattTxt,
+        'set-lowwater-txt': dict.lowWaterTxt,
+        'about-card1-title': dict.aboutCard1Title,
+        'about-card1-desc': dict.aboutCard1Desc,
+        'about-card2-title': dict.aboutCard2Title,
+        'about-card2-desc': dict.aboutCard2Desc,
+        'about-card3-title': dict.aboutCard3Title,
+        'about-card3-desc': dict.aboutCard3Desc,
+        'about-card4-title': dict.aboutCard4Title,
+        'about-card4-desc': dict.aboutCard4Desc,
+        'set-footer-note': dict.footerNote
+      };
+      Object.entries(mapText).forEach(([id, txt]) => {
+        const el = getEl(id);
+        if (el) el.textContent = txt;
+      });
+
+      const setBtnPair = (idA, idB, isAActive) => {
+        const btnA = getEl(idA);
+        const btnB = getEl(idB);
+        if (btnA) btnA.className = `py-2.5 rounded-lg text-xs font-extrabold border transition cursor-pointer ${isAActive ? activeBtnCls : idleBtnCls}`;
+        if (btnB) btnB.className = `py-2.5 rounded-lg text-xs font-extrabold border transition cursor-pointer ${!isAActive ? activeBtnCls : idleBtnCls}`;
+      };
+
+      setBtnPair('btn-lang-en', 'btn-lang-ta', clusterState.lang === 'en');
+      setBtnPair('btn-time-24', 'btn-time-12', clusterState.use24Hour);
+      setBtnPair('btn-theme-night', 'btn-theme-sun', clusterState.theme === 'night');
+      setBtnPair('btn-unit-kmh', 'btn-unit-mph', clusterState.unit === 'kmh');
+
+      const spdValEl = getEl('set-spdlimit-val');
+      if (spdValEl) {
+        if (clusterState.speedLimitAlert === 0) {
+          spdValEl.textContent = 'OFF';
+        } else {
+          const val = clusterState.unit === 'mph'
+            ? `${Math.round(clusterState.speedLimitAlert * 0.621371)} mph`
+            : `${clusterState.speedLimitAlert} km/h`;
+          spdValEl.textContent = val;
+        }
+      }
+
+      document.querySelectorAll('.spd-lim-btn').forEach((btn) => {
+        const lim = Number(btn.getAttribute('data-lim'));
+        const active = clusterState.speedLimitAlert === lim;
+        btn.className = `spd-lim-btn py-2 rounded-lg text-[11px] font-bold border cursor-pointer ${active ? activeBtnCls : idleBtnCls}`;
+      });
+
+      const battThreshBtn = getEl('btn-lowbatt-val');
+      if (battThreshBtn) battThreshBtn.textContent = `< ${clusterState.lowBattAlert.toFixed(2)} V`;
+
+      const waterThreshBtn = getEl('btn-lowwater-val');
+      if (waterThreshBtn) waterThreshBtn.textContent = `< ${clusterState.lowWaterAlert}%`;
     }
 
-    return {
+    /**
+     * Master Render Function for All Gauges, Themes, Localization & Alerts
+     */
+    function renderCluster() {
+      const cfg = GEAR_CONFIG[String(clusterState.gear)] || GEAR_CONFIG['-1'];
+      const dict = I18N[clusterState.lang] || I18N.en;
+      const isSun = clusterState.theme === 'sunlight';
 
-        name: results[0].display_name,
+      // Apply Sunlight vs Night Theme to 5" Display & SVG Elements
+      const bezel = getEl('five-inch-bezel');
+      if (bezel) {
+        bezel.classList.toggle('sunlight-theme', isSun);
+      }
 
-        lat: Number(results[0].lat),
+      const vdoBg = getEl('vdo-dial-bg');
+      const vdoInner = getEl('vdo-dial-inner-ring');
+      const vdoUnitTop = getEl('vdo-unit-top');
+      const vdoBrand = getEl('vdo-brand-mark');
+      const vdoUnitLcd = getEl('vdo-unit-lcd');
+      const vdoCapOuter = getEl('vdo-cap-outer');
+      const vdoCapInner = getEl('vdo-cap-inner');
 
-        lon: Number(results[0].lon)
+      if (vdoBg) {
+        vdoBg.setAttribute('fill', isSun ? '#ffffff' : '#05070a');
+        vdoBg.setAttribute('stroke', isSun ? '#64748b' : '#1e2430');
+        vdoBg.setAttribute('stroke-width', isSun ? '3' : '2.5');
+      }
+      if (vdoInner) vdoInner.setAttribute('stroke', isSun ? '#cbd5e1' : '#121620');
+      if (vdoUnitTop) vdoUnitTop.setAttribute('fill', isSun ? '#090d16' : '#a8a295');
+      if (vdoBrand) vdoBrand.setAttribute('fill', isSun ? '#475569' : '#57544d');
+      if (vdoUnitLcd) vdoUnitLcd.setAttribute('fill', isSun ? '#090d16' : '#a8a295');
+      if (vdoCapOuter) {
+        vdoCapOuter.setAttribute('fill', isSun ? '#090d16' : '#0d1017');
+        vdoCapOuter.setAttribute('stroke', isSun ? '#64748b' : '#2c3342');
+      }
+      if (vdoCapInner) vdoCapInner.setAttribute('fill', isSun ? '#ffffff' : '#1e2430');
 
+      // Water Pump & Pivot Theme Colors
+      const pumpFill = isSun ? '#090d16' : '#e5e7eb';
+      const pumpScreen = isSun ? '#ffffff' : '#07090d';
+      ['water-pump-body', 'water-pump-base'].forEach((id) => {
+        const el = getEl(id);
+        if (el) el.setAttribute('fill', pumpFill);
+      });
+      ['water-pump-hose', 'water-pump-nozzle'].forEach((id) => {
+        const el = getEl(id);
+        if (el) el.setAttribute('stroke', pumpFill);
+      });
+      const pumpScrEl = getEl('water-pump-screen');
+      if (pumpScrEl) pumpScrEl.setAttribute('fill', pumpScreen);
+
+      const waterPivot = getEl('water-pivot');
+      if (waterPivot) {
+        waterPivot.setAttribute('fill', isSun ? '#ffffff' : '#0f131a');
+        waterPivot.setAttribute('stroke', isSun ? '#090d16' : '#e5e7eb');
+      }
+
+      const accelMinLbl = getEl('accel-min-lbl');
+      const accelMaxLbl = getEl('accel-max-lbl');
+      const accelPivot = getEl('accel-pivot');
+      if (accelMinLbl) accelMinLbl.setAttribute('fill', isSun ? '#090d16' : '#94a3b8');
+      if (accelMaxLbl) accelMaxLbl.setAttribute('fill', isSun ? '#090d16' : '#94a3b8');
+      if (accelPivot) {
+        accelPivot.setAttribute('fill', isSun ? '#ffffff' : '#0f131a');
+        accelPivot.setAttribute('stroke', isSun ? '#090d16' : '#cbd5e1');
+      }
+
+      // Localized Gauge Titles
+      const gearLbl = getEl('lbl-gear-title');
+      if (gearLbl) gearLbl.textContent = dict.gear;
+      const waterLbl = getEl('lbl-water-title');
+      if (waterLbl) waterLbl.textContent = dict.waterLevel;
+      const battLbl = getEl('lbl-battery-title');
+      if (battLbl) battLbl.textContent = dict.battery9v;
+      const accelLbl = getEl('lbl-accel-title');
+      if (accelLbl) accelLbl.textContent = dict.accelerator;
+      const setBtnLbl = getEl('lbl-settings-btn');
+      if (setBtnLbl) setBtnLbl.textContent = dict.setBtn;
+
+      // 1. Speedometer Needle & Speed Limit Alert
+      const clampedSpeed = Math.max(0, Math.min(100, clusterState.speed));
+      const speedAngle = -130 + (clampedSpeed / 100) * 260;
+      const speedNeedle = getEl('speed-needle');
+      if (speedNeedle) {
+        speedNeedle.setAttribute('transform', `rotate(${speedAngle.toFixed(2)} 180 172)`);
+      }
+
+      if (vdoBg) {
+        const overLimit = clusterState.speedLimitAlert > 0 && clampedSpeed > clusterState.speedLimitAlert;
+        vdoBg.classList.toggle('speed-warn-rim', overLimit);
+      }
+
+      const gearLimitArc = getEl('vdo-gear-limit-arc');
+      if (gearLimitArc) {
+        if (cfg.maxSpeed > 0) {
+          const maxAngle = -130 + (cfg.maxSpeed / 100) * 260;
+          gearLimitArc.setAttribute('d', describeArc(180, 172, 152, -130, maxAngle));
+          gearLimitArc.style.opacity = '1';
+        } else {
+          gearLimitArc.style.opacity = '0';
+        }
+      }
+
+      // 2. Digital Speed & Odometer LCD Windows (Supports km/h and mph)
+      const dispSpeed = clusterState.unit === 'mph' ? clampedSpeed * 0.621371 : clampedSpeed;
+      const dispOdo = clusterState.unit === 'mph' ? clusterState.odometer * 0.621371 : clusterState.odometer;
+      const spdUnitTxt = clusterState.unit === 'mph' ? 'mph' : 'km/h';
+      const distUnitTxt = clusterState.unit === 'mph' ? 'mi' : 'km';
+
+      if (vdoUnitTop) vdoUnitTop.textContent = spdUnitTxt;
+      if (vdoUnitLcd) vdoUnitLcd.textContent = spdUnitTxt;
+
+      const lcdSpeed = getEl('lcd-speed-val');
+      if (lcdSpeed) lcdSpeed.textContent = dispSpeed.toFixed(1);
+
+      const lcdOdo = getEl('lcd-odometer-val');
+      if (lcdOdo) lcdOdo.textContent = dispOdo.toFixed(1).padStart(7, '0');
+
+      const lcdOdoUnit = getEl('lcd-odo-unit');
+      if (lcdOdoUnit) lcdOdoUnit.textContent = distUnitTxt;
+
+      // 3. Top-Left Gear Box, Indicator Strip & MAX Badge
+      const gearActiveBig = getEl('gear-active-big');
+      if (gearActiveBig) {
+        gearActiveBig.textContent = cfg.short;
+      }
+
+      const gearMaxBadge = getEl('gear-max-badge');
+      if (gearMaxBadge) {
+        const maxDisp = clusterState.unit === 'mph'
+          ? `MAX ${Math.round(cfg.maxSpeed * 0.621371)} mph`
+          : `MAX ${cfg.maxSpeed.toFixed(0)} km/h`;
+        gearMaxBadge.textContent = maxDisp;
+      }
+
+      const gearStrip = getEl('gear-display-strip');
+      if (gearStrip) {
+        gearStrip.innerHTML = GEAR_DISPLAY_ORDER.map((gKey) => {
+          const item = GEAR_CONFIG[gKey];
+          const active = String(clusterState.gear) === gKey;
+          const activeClasses = isSun
+            ? 'bg-slate-900 text-white border-slate-900 font-extrabold shadow-sm'
+            : 'bg-white text-slate-950 border-white font-extrabold shadow-sm';
+          const idleClasses = isSun
+            ? 'bg-transparent text-slate-600 border-transparent'
+            : 'bg-transparent text-slate-500 border-transparent';
+          return `<span class="px-1.5 py-0.5 rounded font-mono-lcd text-[10px] font-bold border ${active ? activeClasses : idleClasses}">${item.short}</span>`;
+        }).join('');
+      }
+
+      // 4. Left Analog & Digital Water-Level Gauge
+      const clampedWater = Math.max(0, Math.min(100, Math.round(clusterState.water)));
+      const waterAngle = -65 + (clampedWater / 100) * 130;
+      const waterNeedle = getEl('water-needle');
+      if (waterNeedle) {
+        waterNeedle.setAttribute('transform', `rotate(${waterAngle.toFixed(2)} 105 112)`);
+      }
+      const waterVal = getEl('water-digital-val');
+      if (waterVal) {
+        waterVal.textContent = `${clampedWater}%`;
+        waterVal.className = clampedWater <= clusterState.lowWaterAlert
+          ? 'font-mono-lcd text-lg font-extrabold text-red-600'
+          : 'font-mono-lcd text-lg font-bold text-slate-100 sun-text-primary';
+      }
+      const dteEl = getEl('water-dte-val');
+      if (dteEl) {
+        dteEl.textContent = clampedWater <= clusterState.lowWaterAlert ? 'LOW WATER' : 'LEVEL NORMAL';
+      }
+
+      // 5. Right 9V Battery Gauge (0.00V to 9.00V)
+      const clampedVolt = Math.max(0, Math.min(9.0, clusterState.batteryVoltage));
+      const battPct = Math.round((clampedVolt / 9.0) * 100);
+      const battFill = getEl('battery-fill-rect');
+      const battShell = getEl('battery-shell-rect');
+      const battTerm = getEl('battery-terminal-rect');
+      const battBolt = getEl('battery-bolt-path');
+
+      let battColor = isSun ? '#16a34a' : '#22c55e';
+      if (clampedVolt < clusterState.lowBattAlert) battColor = '#dc2626';
+      else if (clampedVolt < clusterState.lowBattAlert + 0.8) battColor = '#d97706';
+
+      if (battFill) {
+        const maxH = 74;
+        const fillH = Math.max(2, (battPct / 100) * maxH);
+        const yPos = 18 + (maxH - fillH);
+        battFill.setAttribute('y', yPos.toFixed(1));
+        battFill.setAttribute('height', fillH.toFixed(1));
+        battFill.setAttribute('fill', battColor);
+      }
+      if (battShell) {
+        battShell.setAttribute('stroke', battColor);
+        battShell.setAttribute('fill', isSun ? '#ffffff' : '#090d14');
+      }
+      if (battTerm) battTerm.setAttribute('fill', battColor);
+      if (battBolt) battBolt.setAttribute('fill', battPct > 55 ? (isSun ? '#ffffff' : '#06120a') : (isSun ? '#090d16' : '#ffffff'));
+
+      const battVoltEl = getEl('battery-voltage-val');
+      if (battVoltEl) battVoltEl.textContent = `${clampedVolt.toFixed(2)} V`;
+      const battPctEl = getEl('battery-percent-label');
+      if (battPctEl) battPctEl.textContent = `${battPct}% ${dict.full}`;
+
+      // 6. Right Analog & Digital Accelerator Gauge
+      const clampedAccel = Math.max(0, Math.min(100, clusterState.accelerator));
+      const accelAngle = -70 + (clampedAccel / 100) * 140;
+      const accelNeedle = getEl('accel-needle');
+      if (accelNeedle) {
+        accelNeedle.setAttribute('transform', `rotate(${accelAngle.toFixed(2)} 105 108)`);
+        const poly = accelNeedle.querySelector('polygon');
+        if (poly) poly.setAttribute('fill', isSun ? '#0284c7' : '#38bdf8');
+      }
+      const accelVal = getEl('accel-digital-val');
+      if (accelVal) accelVal.textContent = `${clampedAccel.toFixed(1)}%`;
+
+      // 7. Top-Right Touchable Bluetooth Icon
+      const bleBtn = getEl('ble-toggle-btn');
+      const bleSvg = getEl('ble-icon-svg');
+      const bleSlash = getEl('ble-slash-line');
+      const bleText = getEl('ble-status-text');
+      if (bleBtn && bleSvg && bleSlash && bleText) {
+        if (clusterState.bleConnected) {
+          bleSvg.setAttribute('stroke', isSun ? '#0369a1' : '#38bdf8');
+          bleSlash.classList.add('hidden');
+          bleText.textContent = dict.bleOn;
+          bleText.className = isSun
+            ? 'text-[10px] font-extrabold tracking-wider text-sky-700 uppercase'
+            : 'text-[10px] font-bold tracking-wider text-sky-400 uppercase';
+          bleBtn.className = 'flex items-center gap-1 px-2 py-1.5 rounded-lg cluster-chip border border-sky-500/45 active:scale-95 transition-all cursor-pointer';
+        } else {
+          bleSvg.setAttribute('stroke', '#64748b');
+          bleSlash.classList.remove('hidden');
+          bleText.textContent = dict.bleOff;
+          bleText.className = 'text-[10px] font-bold tracking-wider text-red-500 uppercase';
+          bleBtn.className = 'flex items-center gap-1 px-2 py-1.5 rounded-lg bg-red-500/15 active:scale-95 border border-red-500/50 transition-all cursor-pointer';
+        }
+      }
+
+      // 8. Date/Time, Turn Indicators, Caller ID, Navigation & Settings
+      updateDateTimeDisplay();
+      renderTurnIndicators();
+      renderIncomingCallBanner();
+      renderNavigation();
+      if (clusterState.settingsOpen) renderSettingsModal();
+    }
+
+    /**
+     * Settings Modal Controls
+     */
+    function switchSettingsTab(tabName) {
+      clusterState.settingsTab = tabName === 'about' ? 'about' : 'settings';
+      renderSettingsModal();
+    }
+
+    function toggleSettingsModal(open) {
+      clusterState.settingsOpen = typeof open === 'boolean' ? open : !clusterState.settingsOpen;
+      if (clusterState.settingsOpen) {
+        clusterState.settingsTab = 'settings';
+      }
+      const modal = getEl('settings-modal');
+      if (modal) {
+        modal.classList.toggle('hidden', !clusterState.settingsOpen);
+      }
+      if (clusterState.settingsOpen) {
+        renderSettingsModal();
+      }
+    }
+
+    function setClusterLanguage(lang) {
+      clusterState.lang = lang === 'ta' ? 'ta' : 'en';
+      renderCluster();
+    }
+
+    function setClockFormat(is24) {
+      clusterState.use24Hour = Boolean(is24);
+      renderCluster();
+    }
+
+    function setDisplayTheme(themeName) {
+      clusterState.theme = themeName === 'sunlight' ? 'sunlight' : 'night';
+      buildVdoSpeedometerDial();
+      buildWaterDial();
+      buildAcceleratorDial();
+      renderCluster();
+    }
+
+    function setSpeedUnit(unitName) {
+      clusterState.unit = unitName === 'mph' ? 'mph' : 'kmh';
+      buildVdoSpeedometerDial();
+      renderCluster();
+    }
+
+    function setSpeedLimitAlert(kmhLimit) {
+      clusterState.speedLimitAlert = Number(kmhLimit) || 0;
+      renderCluster();
+    }
+
+    function cycleLowBattThreshold() {
+      const steps = [6.5, 7.0, 7.5];
+      const idx = steps.indexOf(clusterState.lowBattAlert);
+      clusterState.lowBattAlert = steps[(idx + 1) % steps.length];
+      renderCluster();
+    }
+
+    function cycleLowWaterThreshold() {
+      const steps = [15, 20, 25];
+      const idx = steps.indexOf(clusterState.lowWaterAlert);
+      clusterState.lowWaterAlert = steps[(idx + 1) % steps.length];
+      renderCluster();
+    }
+
+    /**
+     * Turn Signal Indicator Controls (Left, Right, Hazard, Off)
+     */
+    function toggleTurnIndicator(mode) {
+      const normalized = String(mode || 'OFF').toUpperCase();
+      if (normalized === 'OFF') {
+        clusterState.turnIndicator = 'OFF';
+      } else if (clusterState.turnIndicator === normalized) {
+        clusterState.turnIndicator = 'OFF';
+      } else {
+        clusterState.turnIndicator = normalized;
+      }
+      renderTurnIndicators();
+    }
+
+    /**
+     * Navigation Mode & Dynamic Movement-Driven Route Engine
+     */
+    function cycleNavDisplayMode() {
+      clusterState.navVisible = !clusterState.navVisible;
+      renderNavigation();
+    }
+
+    function loadNavStep(routeKey, stepIdx) {
+      const route = NAV_ROUTES[routeKey] || NAV_ROUTES.chennai;
+      const safeIdx = stepIdx % route.steps.length;
+      const step = route.steps[safeIdx];
+
+      clusterState.navRouteKey = routeKey;
+      clusterState.navStepIndex = safeIdx;
+      clusterState.navDirection = step.direction;
+      clusterState.navTurnDistMeters = step.distMeters;
+      clusterState.navStepTotalMeters = step.distMeters;
+      clusterState.navStreet = step.street;
+    }
+
+    function selectNavRoutePreset(routeKey) {
+      const route = NAV_ROUTES[routeKey] || NAV_ROUTES.chennai;
+      clusterState.navRemainingKm = route.totalKm;
+      clusterState.navRemMinutes = Math.max(3, Math.round((route.totalKm / 25) * 60));
+      loadNavStep(routeKey, 0);
+      renderNavigation();
+    }
+
+    function advanceNavManeuver() {
+      const route = NAV_ROUTES[clusterState.navRouteKey] || NAV_ROUTES.chennai;
+      const nextIdx = (clusterState.navStepIndex + 1) % route.steps.length;
+      if (nextIdx === 0) {
+        clusterState.navRemainingKm = route.totalKm;
+        clusterState.navRemMinutes = Math.max(3, Math.round((route.totalKm / 25) * 60));
+      } else {
+        clusterState.navRemainingKm = Math.max(0.2, Number((clusterState.navRemainingKm - 1.0).toFixed(1)));
+        clusterState.navRemMinutes = Math.max(1, clusterState.navRemMinutes - 3);
+      }
+      loadNavStep(clusterState.navRouteKey, nextIdx);
+      renderNavigation();
+    }
+
+    function toggleNavAutoAdvance(enabled) {
+      clusterState.navAutoAdvance = Boolean(enabled);
+    }
+
+    /**
+     * External Hardware Test Bench Controls
+     */
+    function pressHardwareGearButton() {
+      if (clusterState.gear < 0) {
+        clusterState.gear = 0;
+      } else {
+        clusterState.gear++;
+        if (clusterState.gear > 4) clusterState.gear = 0;
+      }
+      recalculateHardwareSpeed();
+      renderCluster();
+    }
+
+    function onHardwareAccelInput(val) {
+      clusterState.accelerator = parseFloat(val) || 0;
+      const lbl = getEl('ctrl-accel-label');
+      if (lbl) lbl.textContent = `${clusterState.accelerator.toFixed(1)}%`;
+      recalculateHardwareSpeed();
+      renderCluster();
+    }
+
+    function onHardwareWaterInput(val) {
+      clusterState.water = parseInt(val, 10) || 0;
+      const lbl = getEl('ctrl-water-label');
+      if (lbl) lbl.textContent = `${clusterState.water}%`;
+      renderCluster();
+    }
+
+    function onHardwareBatteryInput(val) {
+      clusterState.batteryVoltage = parseFloat(val) || 0;
+      const lbl = getEl('ctrl-batt-label');
+      if (lbl) lbl.textContent = `${clusterState.batteryVoltage.toFixed(2)} V`;
+      renderCluster();
+    }
+
+    function resetHardwareDefaults() {
+      clusterState.gear = 3;
+      clusterState.accelerator = 53.0;
+      clusterState.water = 78;
+      clusterState.batteryVoltage = 8.38;
+      clusterState.turnIndicator = 'OFF';
+      dismissIncomingCall();
+
+      const sAccel = getEl('ctrl-accel-slider');
+      const sWater = getEl('ctrl-water-slider');
+      const sBatt = getEl('ctrl-batt-slider');
+      if (sAccel) sAccel.value = '53';
+      if (sWater) sWater.value = '78';
+      if (sBatt) sBatt.value = '8.38';
+
+      const lAccel = getEl('ctrl-accel-label');
+      const lWater = getEl('ctrl-water-label');
+      const lBatt = getEl('ctrl-batt-label');
+      if (lAccel) lAccel.textContent = '53.0%';
+      if (lWater) lWater.textContent = '78%';
+      if (lBatt) lBatt.textContent = '8.38 V';
+
+      selectNavRoutePreset('chennai');
+      const routeSel = getEl('nav-route-select');
+      if (routeSel) routeSel.value = 'chennai';
+
+      recalculateHardwareSpeed();
+      renderCluster();
+    }
+
+    function toggleBluetooth() {
+      clusterState.bleConnected = !clusterState.bleConnected;
+      renderCluster();
+    }
+
+    /**
+     * Direct ESP32 USB Serial Reader (115200 Baud)
+     * Parses Water (0-100%), Accelerator, Speed, Battery, Gear, indicators, navigation and caller ID
+     */
+    async function connectEsp32Serial() {
+      const btnText = getEl('serial-btn-text');
+      const srcLbl = getEl('hw-source-label');
+      if (!('serial' in navigator)) {
+        if (srcLbl) srcLbl.textContent = 'USB SERIAL UNSUPPORTED HERE';
+        return;
+      }
+      try {
+        const port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 115200 });
+        clusterState.serialConnected = true;
+        if (btnText) btnText.textContent = 'ESP32 Connected';
+        if (srcLbl) srcLbl.textContent = 'ESP32 USB LIVE';
+
+        const decoder = new TextDecoderStream();
+        port.readable.pipeTo(decoder.writable);
+        const reader = decoder.readable.getReader();
+
+        let buffer = '';
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += value;
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+          for (const rawLine of lines) {
+            parseArduinoSerialLine(rawLine.trim());
+          }
+        }
+      } catch (err) {
+        if (srcLbl) srcLbl.textContent = 'SIMULATED HARDWARE';
+      }
+    }
+
+    function parseArduinoSerialLine(line) {
+      if (!line) return;
+      if (line.startsWith('Water:') || line.startsWith('WaterLevel:')) {
+        const m = line.match(/([\d.]+)/);
+        if (m) clusterState.water = Math.max(0, Math.min(100, parseFloat(m[1])));
+      } else if (line.startsWith('Accelerator:')) {
+        const m = line.match(/([\d.]+)/);
+        if (m) clusterState.accelerator = parseFloat(m[1]);
+      } else if (line.startsWith('Speed:')) {
+        const m = line.match(/([\d.]+)/);
+        if (m) clusterState.speed = parseFloat(m[1]);
+      } else if (line.startsWith('Battery:')) {
+        const m = line.match(/([\d.]+)/);
+        if (m) clusterState.batteryVoltage = parseFloat(m[1]);
+      } else if (line.startsWith('Gear:')) {
+        const val = line.replace('Gear:', '').trim().toUpperCase();
+        if (val === 'OFF') clusterState.gear = -1;
+        else if (val === 'NEUTRAL') clusterState.gear = 0;
+        else {
+          const gNum = parseInt(val, 10);
+          if (!Number.isNaN(gNum)) clusterState.gear = gNum;
+        }
+      } else if (line.startsWith('Indicator:') || line.startsWith('TurnSignal:')) {
+        const val = line.replace(/^(Indicator:|TurnSignal:)/, '').trim().toUpperCase();
+        if (['LEFT', 'RIGHT', 'HAZARD', 'OFF'].includes(val)) {
+          clusterState.turnIndicator = val;
+        }
+      } else if (line.startsWith('BLE:')) {
+        const val = line.replace('BLE:', '').trim().toUpperCase();
+        clusterState.bleConnected = val === 'ON' || val === '1' || val === 'TRUE';
+      } else if (line.startsWith('Call:')) {
+        // Format: Call:RINGING|Karthik|+919876543210  OR  Call:IDLE
+        const parts = line.replace('Call:', '').trim().split('|').map((s) => s.trim());
+        const st = (parts[0] || '').toUpperCase();
+        if (st === 'RINGING' || st === 'ACTIVE') {
+          clusterState.callState = st;
+          clusterState.callerName = parts[1] || 'Incoming Caller';
+          clusterState.callerNumber = parts[2] || '';
+        } else {
+          clusterState.callState = 'IDLE';
+          clusterState.callerName = '';
+          clusterState.callerNumber = '';
+        }
+      } else if (line.startsWith('Nav:') || line.startsWith('Turn:')) {
+        // Format: Nav:DIRECTION|DIST_M|STREET|ETA|REM_KM
+        const payload = line.replace(/^(Nav:|Turn:)/, '').trim();
+        const parts = payload.split('|').map((s) => s.trim());
+        if (parts[0]) {
+          const dirKey = parts[0].toUpperCase().replace(/\s+/g, '_');
+          if (TURN_ARROWS[dirKey]) {
+            clusterState.navDirection = dirKey;
+          }
+        }
+        if (parts[1]) {
+          const distNum = parseFloat(parts[1]);
+          if (!Number.isNaN(distNum)) {
+            clusterState.navTurnDistMeters = distNum;
+            clusterState.navStepTotalMeters = Math.max(distNum, 100);
+          }
+        }
+        if (parts[2]) clusterState.navStreet = parts[2];
+        if (parts[3]) clusterState.navEta = parts[3];
+        if (parts[4]) {
+          const remNum = parseFloat(parts[4]);
+          if (!Number.isNaN(remNum)) clusterState.navRemainingKm = remNum;
+        }
+      }
+      renderCluster();
+    }
+
+    /**
+     * Public API Hook for External Telemetry, BLE Navigation & Caller ID Streams
+     */
+    window.updateClusterData = function (data) {
+      if (!data || typeof data !== 'object') return;
+      if (typeof data.gear === 'number') clusterState.gear = data.gear;
+      if (typeof data.accelerator === 'number') clusterState.accelerator = data.accelerator;
+      if (typeof data.water === 'number') clusterState.water = Math.max(0, Math.min(100, data.water));
+      if (typeof data.batteryVoltage === 'number') clusterState.batteryVoltage = data.batteryVoltage;
+      if (typeof data.odometer === 'number') clusterState.odometer = data.odometer;
+      if (typeof data.bleConnected === 'boolean') clusterState.bleConnected = data.bleConnected;
+      if (typeof data.turnIndicator === 'string') {
+        const ind = data.turnIndicator.toUpperCase();
+        if (['LEFT', 'RIGHT', 'HAZARD', 'OFF'].includes(ind)) {
+          clusterState.turnIndicator = ind;
+        }
+      }
+      if (data.call && typeof data.call === 'object') {
+        clusterState.callState = data.call.state || 'IDLE';
+        clusterState.callerName = data.call.name || '';
+        clusterState.callerNumber = data.call.number || '';
+      }
+      if (data.nav && typeof data.nav === 'object') {
+        if (data.nav.direction && TURN_ARROWS[data.nav.direction]) {
+          clusterState.navDirection = data.nav.direction;
+        }
+        if (typeof data.nav.distMeters === 'number') {
+          clusterState.navTurnDistMeters = data.nav.distMeters;
+          clusterState.navStepTotalMeters = Math.max(data.nav.distMeters, 100);
+        }
+        if (typeof data.nav.street === 'string') clusterState.navStreet = data.nav.street;
+        if (typeof data.nav.remainingKm === 'number') clusterState.navRemainingKm = data.nav.remainingKm;
+        if (typeof data.nav.eta === 'string') clusterState.navEta = data.nav.eta;
+      }
+
+      if (typeof data.speed === 'number') {
+        clusterState.speed = data.speed;
+      } else {
+        recalculateHardwareSpeed();
+      }
+      renderCluster();
     };
 
-}
+    function scaleFiveInchViewport() {
+      const bezel = getEl('five-inch-bezel');
+      const scaler = getEl('five-inch-scaler');
+      if (!bezel || !scaler) return;
 
-// ============================================
-// ROUTE CALCULATION
-// ============================================
+      const targetW = 800;
+      const targetH = 480;
 
-async function calculateRoute(start, end) {
-
-    const url =
-        "https://router.project-osrm.org/route/v1/driving/" +
-        `${start[0]},${start[1]};${end.lon},${end.lat}` +
-        "?overview=full&geometries=geojson&steps=true";
-
-    const response = await fetch(url);
-
-    if (!response.ok) {
-        throw new Error("Route service unavailable");
+      if (clusterState.kioskMode) {
+        const scaleX = window.innerWidth / targetW;
+        const scaleY = window.innerHeight / targetH;
+        const scale = Math.min(scaleX, scaleY);
+        scaler.style.width = `${targetW * scale}px`;
+        scaler.style.height = `${targetH * scale}px`;
+        bezel.style.transform = `scale(${scale})`;
+        bezel.style.transformOrigin = 'top left';
+      } else {
+        const parentW = scaler.parentElement ? scaler.parentElement.clientWidth - 24 : window.innerWidth - 24;
+        const scale = Math.min(1, Math.max(0.35, parentW / targetW));
+        scaler.style.width = `${targetW * scale}px`;
+        scaler.style.height = `${targetH * scale}px`;
+        bezel.style.transform = `scale(${scale})`;
+        bezel.style.transformOrigin = 'top left';
+      }
     }
 
-    const data = await response.json();
-
-    if (
-        data.code !== "Ok" ||
-        !data.routes ||
-        !data.routes.length
-    ) {
-        throw new Error("No route found");
+    function toggleKioskMode(enable) {
+      clusterState.kioskMode = typeof enable === 'boolean' ? enable : !clusterState.kioskMode;
+      document.body.classList.toggle('kiosk-mode', clusterState.kioskMode);
+      const exitBtn = getEl('exit-kiosk-btn');
+      if (exitBtn) exitBtn.classList.toggle('hidden', !clusterState.kioskMode);
+      scaleFiveInchViewport();
     }
 
-    return data.routes[0];
+    /**
+     * Real-Time Odometer, Clock & Movement-Driven Navigation Loop
+     */
+    let prevTime = performance.now();
+    let navUiAccumulator = 0;
+    let clockAccumulator = 0;
 
-}
+    function animationLoop(now) {
+      const dt = (now - prevTime) / 1000;
+      prevTime = now;
 
-// ============================================
-// FORMAT DISTANCE
-// ============================================
+      clockAccumulator += dt;
+      if (clockAccumulator >= 1.0) {
+        clockAccumulator = 0;
+        updateDateTimeDisplay();
+      }
 
-function formatDistance(metres) {
+      if (clusterState.speed > 0.05) {
+        const kmTraveled = (clusterState.speed / 3600) * dt;
+        const metersTraveled = kmTraveled * 1000;
+        clusterState.odometer += kmTraveled;
 
-    if (metres >= 1000) {
-
-        return (metres / 1000).toFixed(1) + " km";
-
-    }
-
-    return Math.round(metres) + " m";
-
-}
-
-// ============================================
-// START NAVIGATION
-// ============================================
-
-async function startNavigation() {
-
-    try {
-
-        const destinationText =
-            document.getElementById("destinationInput").value.trim();
-
-        if (!destinationText) {
-
-            alert("Enter a destination");
-
-            return;
+        const dispOdo = clusterState.unit === 'mph' ? clusterState.odometer * 0.621371 : clusterState.odometer;
+        const odoEl = getEl('lcd-odometer-val');
+        if (odoEl) {
+          odoEl.textContent = dispOdo.toFixed(1).padStart(7, '0');
         }
 
-        if (!currentPosition) {
+        if (clusterState.navAutoAdvance && clusterState.navVisible) {
+          clusterState.navTurnDistMeters -= metersTraveled;
+          clusterState.navRemainingKm = Math.max(0.1, clusterState.navRemainingKm - kmTraveled);
 
-            alert("Waiting for GPS location");
-
-            startGPS();
-
-            return;
-        }
-
-        document.getElementById("navigationStatus").textContent =
-            "Finding destination...";
-
-        destination = await findDestination(destinationText);
-
-        currentRoute = await calculateRoute(
-            currentPosition,
-            destination
-        );
-
-        navigationSteps = [];
-
-        currentStepIndex = 0;
-
-        lastSentStep = -1;
-
-        lastSentDistance = -1;
-
-        for (const leg of currentRoute.legs) {
-
-            for (const step of leg.steps) {
-
-                navigationSteps.push({
-
-                    text: step.maneuver?.type === "depart"
-                        ? "Start driving"
-                        : describeManeuver(step),
-
-                    road: step.name || "",
-
-                    distance: step.distance || 0,
-
-                    location: step.maneuver?.location || null,
-
-                    maneuver: step.maneuver || {}
-
-                });
-
+          if (clusterState.navTurnDistMeters <= 10) {
+            advanceNavManeuver();
+          } else {
+            navUiAccumulator += dt;
+            if (navUiAccumulator >= 0.12) {
+              navUiAccumulator = 0;
+              renderNavigation();
             }
-
+          }
         }
+      }
 
-        if (!navigationSteps.length) {
-
-            throw new Error("No navigation steps available");
-
-        }
-
-        if (routeSourceReady) {
-
-            map.getSource("route").setData({
-
-                type: "Feature",
-
-                geometry: currentRoute.geometry,
-
-                properties: {}
-
-            });
-
-        }
-
-        map.fitBounds(
-            [
-                [currentPosition[0], currentPosition[1]],
-                [destination.lon, destination.lat]
-            ],
-            {
-                padding: 45
-            }
-        );
-
-        navigationActive = true;
-
-        document.getElementById("navigationStatus").textContent =
-            "Navigation active";
-
-        document.getElementById("navDestination").textContent =
-            destination.name;
-
-        updateTurn(
-            lastPosition.lat,
-            lastPosition.lon
-        );
-
-        speakCurrentInstruction();
-
-    } catch (error) {
-
-        console.error(error);
-
-        alert(error.message);
-
-        document.getElementById("navigationStatus").textContent =
-            "Navigation error";
-
+      requestAnimationFrame(animationLoop);
     }
 
-}
+    // Keyboard shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (clusterState.settingsOpen) toggleSettingsModal(false);
+        else if (clusterState.kioskMode) toggleKioskMode(false);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        toggleTurnIndicator('LEFT');
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        toggleTurnIndicator('RIGHT');
+      } else if (e.key.toLowerCase() === 'h') {
+        toggleTurnIndicator('HAZARD');
+      } else if (e.key.toLowerCase() === 'b') {
+        toggleBluetooth();
+      } else if (e.key.toLowerCase() === 'n') {
+        cycleNavDisplayMode();
+      }
+    });
 
-// ============================================
-// MANEUVER DESCRIPTION
-// ============================================
+    window.addEventListener('resize', scaleFiveInchViewport);
 
-function describeManeuver(step) {
+    function initInstrumentCluster() {
+      buildVdoSpeedometerDial();
+      buildWaterDial();
+      buildAcceleratorDial();
+      recalculateHardwareSpeed();
+      loadNavStep('chennai', 0);
 
-    const maneuver = step.maneuver || {};
+      // Automatic ?kiosk=1 URL parameter boot support for embedded 5" display
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('kiosk') === '1' || params.get('kiosk') === 'true') {
+        toggleKioskMode(true);
+      } else {
+        scaleFiveInchViewport();
+      }
 
-    const type = maneuver.type || "";
-
-    const modifier = maneuver.modifier || "";
-
-    const road = step.name || "the road";
-
-    if (type === "turn") {
-
-        return "Turn " + modifier + " onto " + road;
-
+      renderCluster();
+      requestAnimationFrame(animationLoop);
     }
 
-    if (type === "roundabout" || type === "rotary") {
-
-        return "Enter the roundabout";
-
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initInstrumentCluster);
+    } else {
+      initInstrumentCluster();
     }
-
-    if (type === "merge") {
-
-        return "Merge " + modifier;
-
-    }
-
-    if (type === "fork") {
-
-        return "Keep " + modifier;
-
-    }
-
-    if (type === "arrive") {
-
-        return "You have arrived at your destination";
-
-    }
-
-    if (type === "depart") {
-
-        return "Start driving";
-
-    }
-
-    if (type === "continue" || type === "new name") {
-
-        return "Continue on " + road;
-
-    }
-
-    return "Continue on " + road;
-
-}
-
-// ============================================
-// UPDATE TURN BASED ON GPS
-// ============================================
-
-function updateTurn(lat, lon) {
-
-    if (!navigationSteps.length) return;
-
-    const step = navigationSteps[currentStepIndex];
-
-    if (!step) return;
-
-    let distance = step.distance;
-
-    if (step.location) {
-
-        distance = calculateDistance(
-            lat,
-            lon,
-            step.location[1],
-            step.location[0]
-        );
-
-    }
-
-    document.getElementById("navInstruction").textContent =
-        step.text;
-
-    document.getElementById("navRoad").textContent =
-        step.road || "Unnamed road";
-
-    document.getElementById("navDistance").textContent =
-        formatDistance(distance);
-
-    document.getElementById("navDestination").textContent =
-        destination?.name || "--";
-
-    if (
-        currentStepIndex !== lastSentStep ||
-        Math.abs(distance - lastSentDistance) >= 25
-    ) {
-
-        sendNavToAndroid(step, distance);
-
-        lastSentStep = currentStepIndex;
-
-        lastSentDistance = distance;
-
-    }
-
-    // Move to the next step when close to this maneuver.
-
-    if (
-        step.maneuver?.type !== "arrive" &&
-        distance < 25 &&
-        currentStepIndex < navigationSteps.length - 1
-    ) {
-
-        currentStepIndex++;
-
-        lastSentStep = -1;
-
-        updateTurn(lat, lon);
-
-    }
-
-    if (step.maneuver?.type === "arrive" && distance < 25) {
-
-        document.getElementById("navigationStatus").textContent =
-            "You have arrived";
-
-        speakText("You have arrived at your destination");
-
-        stopNavigation();
-
-    }
-
-}
-
-// ============================================
-// DISTANCE BETWEEN GPS POINTS
-// ============================================
-
-function calculateDistance(lat1, lon1, lat2, lon2) {
-
-    const R = 6371000;
-
-    const dLat = (lat2 - lat1) * Math.PI / 180;
-
-    const dLon = (lon2 - lon1) * Math.PI / 180;
-
-    const a =
-        Math.sin(dLat / 2) ** 2 +
-        Math.cos(lat1 * Math.PI / 180) *
-        Math.cos(lat2 * Math.PI / 180) *
-        Math.sin(dLon / 2) ** 2;
-
-    return R * 2 * Math.atan2(
-        Math.sqrt(a),
-        Math.sqrt(1 - a)
-    );
-
-}
-
-// ============================================
-// VOICE NAVIGATION
-// ============================================
-
-function speakText(text) {
-
-    if (!("speechSynthesis" in window)) return;
-
-    window.speechSynthesis.cancel();
-
-    const utterance =
-        new SpeechSynthesisUtterance(text);
-
-    utterance.lang = "en-IN";
-
-    utterance.rate = 1;
-
-    window.speechSynthesis.speak(utterance);
-
-}
-
-function speakCurrentInstruction() {
-
-    const text =
-        document.getElementById("navInstruction").textContent;
-
-    speakText(text);
-
-}
-
-// ============================================
-// STOP NAVIGATION
-// ============================================
-
-function stopNavigation() {
-
-    navigationActive = false;
-
-    currentRoute = null;
-
-    navigationSteps = [];
-
-    currentStepIndex = 0;
-
-    lastSentStep = -1;
-
-    lastSentDistance = -1;
-
-    sendNavStopToAndroid();
-
-    document.getElementById("navigationStatus").textContent =
-        "Navigation stopped";
-
-    document.getElementById("navInstruction").textContent =
-        "Waiting for navigation";
-
-    document.getElementById("navRoad").textContent =
-        "No road information";
-
-    document.getElementById("navDistance").textContent =
-        "--";
-
-    if ("speechSynthesis" in window) {
-
-        window.speechSynthesis.cancel();
-
-    }
-
-    if (routeSourceReady) {
-
-        map.getSource("route").setData({
-
-            type: "FeatureCollection",
-
-            features: []
-
-        });
-
-    }
-
-}
-
-// ============================================
-// PAGE INITIALIZATION
-// ============================================
-
-window.addEventListener("load", () => {
-
-    if (navigator.geolocation) {
-
-        startGPS();
-
-    }
-
-    if (
-        window.AndroidBridge &&
-        typeof window.AndroidBridge.getBleStatus === "function"
-    ) {
-
-        updateAndroidBleStatus(
-            window.AndroidBridge.getBleStatus()
-        );
-
-    }
-
-});
-
 </script>
-
 </body>
 </html>
-
+ chnage into info code
