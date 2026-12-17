@@ -986,23 +986,16 @@
     }
     }
 
-  function openMotorcycleMaps(){
-    if(!destination){
-        toast("Choose a destination first");
-        return;
+    function openMotorcycleMaps(){
+    if(!destination)return toast("Choose a destination first");
+
+    const url="https://www.google.com/maps/dir/?api=1&destination="+
+    encodeURIComponent(destination.lat+","+destination.lon)+
+    "&travelmode=two-wheeler";
+
+    window.open(url,"_blank");
     }
 
-    const url = "https://www.google.com/maps/dir/?api=1&destination=" +
-        encodeURIComponent(destination.lat + "," + destination.lon) +
-        "&travelmode=two-wheeler";
-
-    if(window.AndroidBridge &&
-       typeof window.AndroidBridge.openExternalUrl === "function"){
-        window.AndroidBridge.openExternalUrl(url);
-    } else {
-        window.location.href = url;
-    }
-}
     // =====================================================
     // NAVIGATION -> ANDROID BLE BRIDGE
     // =====================================================
