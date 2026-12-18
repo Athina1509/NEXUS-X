@@ -1560,12 +1560,14 @@
     showBar("fuel-bar",data.fuelPercent);
     showValue("speed-value",data.speed,1);
 
-    const speed=Number(data.speed);
-    const angle=Number.isFinite(speed)
-    ?Math.max(0,Math.min(220,speed))/220*360
-    :0;
+const speed = Number(data.speed);
 
-    $("speed-gauge").style.setProperty("--angle",angle+"deg");
+// Full gauge represents 100 km/h
+const angle = Number.isFinite(speed)
+    ? Math.max(0, Math.min(100, speed)) / 100 * 360
+    : 0;
+
+$("speed-gauge").style.setProperty("--angle", angle + "deg");
 
     showValue("gear-value",data.gear);
     showValue("gear-max-speed",data.gearMaxSpeed,1);
