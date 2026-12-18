@@ -46,6 +46,39 @@
         .gauge{width:180px;height:180px}
         .gauge-inner{width:154px;height:154px}
         }
+        /* MOBILE DASHBOARD ACTION BAR */
+.mobile-action-bar {
+    display: none;
+}
+
+@media (max-width: 640px) {
+    #protected-content {
+        padding-bottom: 100px;
+    }
+
+    .mobile-action-bar {
+        display: flex;
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: max(12px, env(safe-area-inset-bottom));
+        z-index: 40;
+        gap: 10px;
+        padding: 10px;
+        background: rgba(9, 15, 27, 0.97);
+        border: 1px solid #34465f;
+        border-radius: 16px;
+        box-shadow: 0 8px 30px #000a;
+    }
+
+    .mobile-action-bar button {
+        flex: 1;
+        min-width: 0;
+        padding: 13px 6px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+}
     </style>
 </head>
 
@@ -106,9 +139,11 @@
             <button onclick="openSettings()" class="btn btn-dark">
                 ⚙ Settings
             </button>
+
             <button onclick="openAbout()" class="btn btn-dark">
                 ⓘ About
             </button>
+
             <div class="text-right">
                 <p id="user-email-display" class="text-xs"></p>
                 <p class="text-xs green">● Verified account</p>
