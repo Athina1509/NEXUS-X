@@ -2,1458 +2,1957 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#050810">
-<title>NEXUS-X | Digital Instrument Cluster</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#050810">
+    <title>NEXUS-X | Digital Instrument Cluster</title>
 
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://unpkg.com/lucide@latest"></script>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
-<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#050810;color:#e7f2fa;font-family:Inter,sans-serif}
-.panel{background:linear-gradient(145deg,#121c2c,#090f1b);border:1px solid #26364b;border-radius:18px;box-shadow:0 14px 38px #0007}
-.cyan{color:#54e8f2}.gold{color:#d9bd7b}.green{color:#53e6a2}.amber{color:#ffc66d}.red{color:#ff6878}
-.font-digital{font-family:Orbitron,sans-serif}
-.glow{text-shadow:0 0 16px currentColor}
-.btn{padding:11px 16px;border-radius:10px;font-weight:700;font-size:13px;transition:.2s}
-.btn:active{transform:scale(.97)}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.btn-cyan{background:linear-gradient(110deg,#5cecf3,#19aebc);color:#031217}
-.btn-gold{background:linear-gradient(110deg,#e6d09b,#a9874b);color:#15110a}
-.btn-dark{background:#172438;border:1px solid #34465f;color:#e7f2fa}
-.input{width:100%;background:#080f1b;border:1px solid #34465f;color:white;border-radius:10px;padding:13px;outline:none}
-.input:focus{border-color:#54e8f2}
-.hidden{display:none!important}
-.gauge{width:205px;height:205px;border-radius:50%;background:conic-gradient(#54e8f2 0deg,#54e8f2 var(--angle),#24364b var(--angle),#24364b 360deg);display:flex;align-items:center;justify-content:center;margin:auto;box-shadow:0 0 30px #54e8f220}
-.gauge-inner{width:176px;height:176px;border-radius:50%;background:#0b1320;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.bar{height:9px;background:#25364a;border-radius:20px;overflow:hidden}
-.bar-fill{height:100%;border-radius:20px;transition:width .25s ease}
-#nexus-map{height:390px;width:100%;border-radius:14px;overflow:hidden;border:1px solid #34465f}
-.maplibregl-ctrl-group{background:#101b2b!important}
-.maplibregl-ctrl button{filter:invert(1)}
-.nav-banner{background:linear-gradient(110deg,#102c3b,#171d31 55%,#302719);border:1px solid #79694b}
-.turn-card{background:linear-gradient(135deg,#102637,#0b1422);border:1px solid #2a5263}
-.route-option{border:1px solid #3b4a60;border-radius:12px;padding:10px;cursor:pointer;text-align:left;color:#e7f2fa;width:100%}
-.route-option.selected{border-color:#54e8f2;background:#12303a}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:200;background:#13283a;border:1px solid #54e8f2;padding:13px 18px;border-radius:12px;max-width:92%;box-shadow:0 10px 35px #0009}
-@media(max-width:640px){
-#nexus-map{height:310px}
-.gauge{width:180px;height:180px}
-.gauge-inner{width:154px;height:154px}
-}
-</style>
+    <style>
+        *{box-sizing:border-box}
+        body{margin:0;background:#050810;color:#e7f2fa;font-family:Inter,sans-serif}
+        .panel{background:linear-gradient(145deg,#121c2c,#090f1b);border:1px solid #26364b;border-radius:18px;box-shadow:0 14px 38px #0007}
+        .cyan{color:#54e8f2}.gold{color:#d9bd7b}.green{color:#53e6a2}.amber{color:#ffc66d}.red{color:#ff6878}
+        .font-digital{font-family:Orbitron,sans-serif}
+        .glow{text-shadow:0 0 16px currentColor}
+        .btn{padding:11px 16px;border-radius:10px;font-weight:700;font-size:13px;transition:.2s}
+        .btn:active{transform:scale(.97)}
+        .btn:disabled{opacity:.5;cursor:not-allowed}
+        .btn-cyan{background:linear-gradient(110deg,#5cecf3,#19aebc);color:#031217}
+        .btn-gold{background:linear-gradient(110deg,#e6d09b,#a9874b);color:#15110a}
+        .btn-dark{background:#172438;border:1px solid #34465f;color:#e7f2fa}
+        .input{width:100%;background:#080f1b;border:1px solid #34465f;color:white;border-radius:10px;padding:13px;outline:none}
+        .input:focus{border-color:#54e8f2}
+        .hidden{display:none!important}
+        .gauge{width:205px;height:205px;border-radius:50%;background:conic-gradient(#54e8f2 0deg,#54e8f2 var(--angle),#24364b var(--angle),#24364b 360deg);display:flex;align-items:center;justify-content:center;margin:auto;box-shadow:0 0 30px #54e8f220}
+        .gauge-inner{width:176px;height:176px;border-radius:50%;background:#0b1320;display:flex;flex-direction:column;align-items:center;justify-content:center}
+        .bar{height:9px;background:#25364a;border-radius:20px;overflow:hidden}
+        .bar-fill{height:100%;border-radius:20px;transition:width .25s ease}
+        #nexus-map{height:390px;width:100%;border-radius:14px;overflow:hidden;border:1px solid #34465f}
+        .maplibregl-ctrl-group{background:#101b2b!important}
+        .maplibregl-ctrl button{filter:invert(1)}
+        .nav-banner{background:linear-gradient(110deg,#102c3b,#171d31 55%,#302719);border:1px solid #79694b}
+        .turn-card{background:linear-gradient(135deg,#102637,#0b1422);border:1px solid #2a5263}
+        .route-option{border:1px solid #3b4a60;border-radius:12px;padding:10px;cursor:pointer;text-align:left;color:#e7f2fa;width:100%}
+        .route-option.selected{border-color:#54e8f2;background:#12303a}
+        .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:200;background:#13283a;border:1px solid #54e8f2;padding:13px 18px;border-radius:12px;max-width:92%;box-shadow:0 10px 35px #0009}
+        @media(max-width:640px){
+        #nexus-map{height:310px}
+        .gauge{width:180px;height:180px}
+        .gauge-inner{width:154px;height:154px}
+        }
+    </style>
 </head>
 
 <body>
 
 <!-- LOGIN -->
 <section id="login-screen" class="min-h-screen flex items-center justify-center p-4">
-<div class="panel w-full max-w-md p-7">
-<div class="text-center mb-7">
-<div class="text-4xl gold mb-3">✦</div>
-<h1 class="font-digital text-3xl font-bold cyan glow">NEXUS-X</h1>
-<p class="text-slate-400 text-sm mt-2">Intelligent Digital Instrument Cluster</p>
-</div>
+    <div class="panel w-full max-w-md p-7">
+        <div class="text-center mb-7">
+            <div class="text-4xl gold mb-3">✦</div>
+            <h1 class="font-digital text-3xl font-bold cyan glow">NEXUS-X</h1>
+            <p class="text-slate-400 text-sm mt-2">Intelligent Digital Instrument Cluster</p>
+        </div>
 
-<div class="flex gap-2 mb-5">
-<button id="login-tab" onclick="switchAuthTab('login')" class="btn btn-cyan flex-1">Sign In</button>
-<button id="signup-tab" onclick="switchAuthTab('signup')" class="btn btn-dark flex-1">Create Account</button>
-</div>
+        <div class="flex gap-2 mb-5">
+            <button id="login-tab" onclick="switchAuthTab('login')" class="btn btn-cyan flex-1">Sign In</button>
+            <button id="signup-tab" onclick="switchAuthTab('signup')" class="btn btn-dark flex-1">Create Account</button>
+        </div>
 
-<div id="auth-message" class="hidden text-sm p-3 rounded-lg mb-4 bg-cyan-400/10 border border-cyan-400/30"></div>
+        <div id="auth-message" class="hidden text-sm p-3 rounded-lg mb-4 bg-cyan-400/10 border border-cyan-400/30"></div>
 
-<form id="login-form" onsubmit="event.preventDefault();signInUser()">
-<label class="text-sm">Email Address</label>
-<input id="login-email" type="email" class="input mt-2 mb-4" required autocomplete="email">
-<label class="text-sm">Password</label>
-<input id="login-password" type="password" class="input mt-2 mb-5" required autocomplete="current-password">
-<button id="signin-button" class="btn btn-cyan w-full" type="submit">Sign In</button>
-<button type="button" onclick="resetPassword()" class="text-sm cyan w-full mt-4">Forgot Password?</button>
-<button type="button" onclick="recheckAccess()" class="text-sm text-slate-400 w-full mt-3">I have verified my email – Recheck</button>
-</form>
+        <form id="login-form" onsubmit="event.preventDefault();signInUser()">
+            <label class="text-sm">Email Address</label>
+            <input id="login-email" type="email" class="input mt-2 mb-4" required autocomplete="email">
+            <label class="text-sm">Password</label>
+            <input id="login-password" type="password" class="input mt-2 mb-5" required autocomplete="current-password">
+            <button id="signin-button" class="btn btn-cyan w-full" type="submit">Sign In</button>
+            <button type="button" onclick="resetPassword()" class="text-sm cyan w-full mt-4">Forgot Password?</button>
+            <button type="button" onclick="recheckAccess()" class="text-sm text-slate-400 w-full mt-3">I have verified my email – Recheck</button>
+        </form>
 
-<form id="signup-form" class="hidden" onsubmit="event.preventDefault();signUpUser()">
-<label class="text-sm">Full Name</label>
-<input id="signup-name" class="input mt-2 mb-4" required autocomplete="name">
-<label class="text-sm">Email Address</label>
-<input id="signup-email" type="email" class="input mt-2 mb-4" required autocomplete="email">
-<label class="text-sm">Password</label>
-<input id="signup-password" type="password" minlength="6" class="input mt-2 mb-5" required autocomplete="new-password">
-<button id="signup-button" class="btn btn-cyan w-full" type="submit">Create Account</button>
-</form>
+        <form id="signup-form" class="hidden" onsubmit="event.preventDefault();signUpUser()">
+            <label class="text-sm">Full Name</label>
+            <input id="signup-name" class="input mt-2 mb-4" required autocomplete="name">
+            <label class="text-sm">Email Address</label>
+            <input id="signup-email" type="email" class="input mt-2 mb-4" required autocomplete="email">
+            <label class="text-sm">Password</label>
+            <input id="signup-password" type="password" minlength="6" class="input mt-2 mb-5" required autocomplete="new-password">
+            <button id="signup-button" class="btn btn-cyan w-full" type="submit">Create Account</button>
+        </form>
 
-<p class="border-t border-slate-700 mt-7 pt-5 text-center text-xs text-slate-500">
-Firebase Authentication • Email verification required
-</p>
-</div>
+        <p class="border-t border-slate-700 mt-7 pt-5 text-center text-xs text-slate-500">
+            Firebase Authentication • Email verification required
+        </p>
+    </div>
 </section>
 
 <!-- DASHBOARD -->
 <div id="protected-content" class="hidden min-h-screen flex-col items-center p-3 sm:p-5">
-<div id="toast" class="toast hidden" role="status"></div>
+    <div id="toast" class="toast hidden" role="status"></div>
 
-<header class="w-full max-w-7xl flex flex-wrap justify-between items-center gap-3 mb-5">
-<div>
-<h1 class="font-digital text-2xl sm:text-3xl font-bold cyan">NEXUS-X</h1>
-<p class="text-xs text-slate-400 tracking-widest">PREMIUM DIGITAL INSTRUMENT CLUSTER</p>
-</div>
-<div class="flex items-center gap-3">
-<div class="text-right">
-<p id="user-email-display" class="text-xs"></p>
-<p class="text-xs green">● Verified account</p>
-</div>
-<button onclick="logoutUser()" class="btn btn-dark">Logout</button>
-</div>
-</header>
+    <header class="w-full max-w-7xl flex flex-wrap justify-between items-center gap-3 mb-5">
+        <div>
+            <h1 class="font-digital text-2xl sm:text-3xl font-bold cyan">NEXUS-X</h1>
+            <p class="text-xs text-slate-400 tracking-widest">PREMIUM DIGITAL INSTRUMENT CLUSTER</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+            <button onclick="openSettings()" class="btn btn-dark">
+                ⚙ Settings
+            </button>
+            <button onclick="openAbout()" class="btn btn-dark">
+                ⓘ About
+            </button>
+            <div class="text-right">
+                <p id="user-email-display" class="text-xs"></p>
+                <p class="text-xs green">● Verified account</p>
+            </div>
+            <button onclick="logoutUser()" class="btn btn-dark">Logout</button>
+        </div>
+    </header>
 
-<main class="w-full max-w-7xl">
+    <main class="w-full max-w-7xl">
 
-<section class="panel p-4 mb-4 flex flex-wrap justify-between gap-4 items-center">
-<div class="flex gap-5">
-<div><p class="text-xs text-slate-500">DATE</p><p id="date-display">--</p></div>
-<div><p class="text-xs text-slate-500">TIME</p><p id="time-display" class="font-digital cyan">--:--:--</p></div>
+        <section class="panel p-4 mb-4 flex flex-wrap justify-between gap-4 items-center">
+            <div class="flex gap-5">
+                <div><p class="text-xs text-slate-500">DATE</p><p id="date-display">--</p></div>
+                <div><p class="text-xs text-slate-500">TIME</p><p id="time-display" class="font-digital cyan">--:--:--</p></div>
+            </div>
+            <div class="flex gap-5 items-center">
+                <span id="left-signal" class="text-slate-600">◀</span>
+                <span id="right-signal" class="text-slate-600">▶</span>
+                <div>
+                    <p class="text-xs text-slate-500">BLUETOOTH</p>
+                    <p id="bluetooth-status" class="text-sm amber">Android BLE not connected</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SENSOR DASHBOARD -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+
+            <div class="panel p-5">
+                <h2 class="font-digital text-sm cyan mb-5">FUEL LEVEL</h2>
+                <div class="font-digital text-5xl text-center green"><span id="fuel-value">--</span>%</div>
+                <p class="text-xs text-center text-slate-500 mt-2">LIVE FUEL SENSOR</p>
+                <div class="bar mt-6"><div id="fuel-bar" class="bar-fill bg-emerald-400" style="width:0%"></div></div>
+                <div class="mt-5 text-xs text-slate-400 flex justify-between">
+                    <span>Raw sensor</span><span id="fuel-raw" class="cyan">--</span>
+                </div>
+            </div>
+
+            <div class="panel p-5">
+                <h2 class="font-digital text-sm cyan text-center mb-4">VEHICLE SPEED</h2>
+                <div id="speed-gauge" class="gauge" style="--angle:0deg">
+                    <div class="gauge-inner">
+                        <div id="speed-value" class="font-digital text-6xl">--</div>
+                        <div class="text-xs text-slate-400 mt-2">KM / H</div>
+                    </div>
+                </div>
+                <div class="text-center mt-5">
+                    <p class="text-xs text-slate-500">GEAR</p>
+                    <p id="gear-value" class="font-digital text-3xl amber">--</p>
+                </div>
+                <p class="text-center text-xs text-slate-500 mt-3">
+                    Max speed in gear: <span id="gear-max-speed" class="cyan">--</span> km/h
+                </p>
+            </div>
+
+            <div class="panel p-5">
+                <h2 class="font-digital text-sm cyan mb-5">BATTERY STATUS</h2>
+                <div class="font-digital text-5xl text-center cyan">
+                    <span id="voltage-value">--</span><span class="text-xl"> V</span>
+                </div>
+                <p class="text-xs text-center text-slate-500 mt-3">LIVE BATTERY VOLTAGE</p>
+                <div class="mt-7 bg-slate-900 p-3 rounded-xl">
+                    <p class="text-xs text-slate-500">CURRENT</p>
+                    <p class="font-digital text-2xl cyan"><span id="current-value">--</span><span class="text-sm"> mA</span></p>
+                </div>
+            </div>
+        </section>
+
+        <section class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+            <div class="panel p-5">
+                <p class="text-xs text-slate-500">ACCELERATOR POSITION</p>
+                <p class="font-digital text-3xl cyan mt-3"><span id="accelerator-value">--</span>%</p>
+                <div class="bar mt-4"><div id="accelerator-bar" class="bar-fill bg-cyan-400" style="width:0%"></div></div>
+                <p class="text-xs text-slate-500 mt-3">Raw sensor: <span id="accelerator-raw" class="cyan">--</span></p>
+            </div>
+            <div class="panel p-5">
+                <p class="text-xs text-slate-500">LIVE SYSTEM STATUS</p>
+                <p id="system-status" class="font-digital text-xl amber mt-3">WAITING FOR DATA</p>
+                <p class="text-xs text-slate-500 mt-3">Firebase: <span id="firebase-status" class="amber">Connecting...</span></p>
+                <p class="text-xs text-slate-500 mt-2">Last update: <span id="sensor-update">--</span></p>
+            </div>
+        </section>
+
+        <!-- NAVIGATION -->
+        <section class="panel p-4 mt-5">
+            <div class="flex flex-wrap justify-between gap-3 items-center mb-4">
+                <div>
+                    <p class="font-digital text-sm gold">NEXUS-X NAVIGATION</p>
+                    <p class="text-xs text-slate-400 mt-1">Live GPS • Heading-up map • Turn-by-turn guidance</p>
+                </div>
+                <span id="gps-status" class="text-sm amber">GPS waiting</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-4">
+                <div>
+                    <div class="flex gap-2 mb-3">
+                        <input id="destination-input" class="input" placeholder="Search destination or address" autocomplete="off">
+                        <button id="search-destination" type="button" class="btn btn-gold whitespace-nowrap">GO</button>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 mb-3">
+                        <button onclick="enableCompass()" class="btn btn-dark">Enable Compass</button>
+                        <button onclick="centerOnMyLocation()" class="btn btn-dark">My Location</button>
+                        <button onclick="stopNavigation()" class="btn btn-dark">Stop</button>
+                        <button onclick="openMotorcycleMaps()" class="btn btn-cyan">Two-wheeler Maps ↗</button>
+                    </div>
+
+                    <div id="nexus-map"></div>
+                    <div class="flex flex-wrap justify-between gap-2 mt-2 text-xs text-slate-500">
+                        <span id="map-status">Map starting…</span>
+                        <span id="heading-status">Heading: --°</span>
+                    </div>
+                    <div id="route-choices" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3"></div>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="nav-banner rounded-xl p-4">
+                        <p class="text-xs gold tracking-widest">NEXT MANEUVER</p>
+                        <div class="flex items-center gap-3 mt-3">
+                            <div id="turn-symbol" class="text-5xl gold">↑</div>
+                            <div>
+                                <p id="nav-instruction" class="text-xl font-bold">Choose a destination</p>
+                                <p id="nav-distance" class="text-sm cyan mt-1">Turn distance will appear here</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="turn-card rounded-xl p-4">
+                        <p class="text-xs text-slate-400">CURRENT LOCATION</p>
+                        <p id="current-location" class="text-sm cyan mt-1 break-words">Waiting for GPS permission</p>
+                        <div class="border-t border-slate-700 my-3"></div>
+                        <p class="text-xs text-slate-400">DESTINATION</p>
+                        <p id="nav-destination" class="text-sm mt-1 break-words">Not selected</p>
+                        <div class="border-t border-slate-700 my-3"></div>
+                        <p class="text-xs text-slate-400">ROUTE SUMMARY</p>
+                        <p id="route-summary" class="text-sm cyan mt-1">No route selected</p>
+                    </div>
+
+                    <div class="panel p-4">
+                        <div class="flex justify-between">
+                            <p class="text-xs text-slate-400">VOICE GUIDANCE</p>
+                            <button id="voice-toggle" onclick="toggleVoice()" class="text-xs cyan">ON</button>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-2">Spoken turn alerts when approaching a maneuver.</p>
+                        <p class="text-xs text-slate-500 mt-3">BLE OUTPUT</p>
+                        <p id="ble-nav-status" class="text-xs amber mt-1">Waiting for Android bridge</p>
+                    </div>
+                </div>
+            </div>
+
+            <p class="text-xs text-slate-500 mt-4">
+                Safety note: this is a prototype, not a certified navigation device.
+                GPS/compass accuracy varies. Follow road signs and use motorcycle-specific routing where available.
+            </p>
+        </section>
+
+        <footer class="text-center text-xs text-slate-600 py-7">
+            NEXUS-X • Premium Instrument Cluster Prototype • Live Firebase Telemetry
+        </footer>
+    </main>
 </div>
-<div class="flex gap-5 items-center">
-<span id="left-signal" class="text-slate-600">◀</span>
-<span id="right-signal" class="text-slate-600">▶</span>
-<div>
-<p class="text-xs text-slate-500">BLUETOOTH</p>
-<p id="bluetooth-status" class="text-sm amber">Android BLE not connected</p>
-</div>
-</div>
+
+<!-- SETTINGS SCREEN -->
+<section id="settings-screen" class="hidden fixed inset-0 z-50 overflow-y-auto bg-[#050810] p-4 sm:p-8">
+    <div class="max-w-3xl mx-auto">
+        <div class="flex justify-between items-center mb-6">
+            <div>
+                <h1 class="font-digital text-2xl cyan">SETTINGS</h1>
+                <p class="text-sm text-slate-400 mt-2">NEXUS-X System Preferences</p>
+            </div>
+            <button onclick="closeSettings()" class="btn btn-dark">✕ Close</button>
+        </div>
+
+        <div class="panel p-5 mb-4">
+            <h2 class="text-lg cyan font-bold mb-3">Application Language</h2>
+            <p class="text-sm text-slate-400 mb-4">Choose your preferred language.</p>
+            <select id="language-select" class="input" onchange="changeLanguage(this.value)">
+                <option value="en">English</option>
+                <option value="ta">தமிழ் (Tamil)</option>
+                <option value="hi">हिन्दी (Hindi)</option>
+            </select>
+            <p class="text-xs text-slate-500 mt-3">Your selection is saved on this device.</p>
+        </div>
+
+        <div class="panel p-5 mb-4">
+            <h2 class="text-lg cyan font-bold mb-3">System Information</h2>
+            <div class="space-y-3 text-sm">
+                <p class="flex justify-between gap-3"><span class="text-slate-400">Project</span><span>NEXUS-X</span></p>
+                <p class="flex justify-between gap-3"><span class="text-slate-400">Platform</span><span>ESP32-S3</span></p>
+                <p class="flex justify-between gap-3"><span class="text-slate-400">Display</span><span>5-inch, 800 × 480</span></p>
+                <p class="flex justify-between gap-3"><span class="text-slate-400">Database</span><span>Firebase Realtime Database</span></p>
+                <p class="flex justify-between gap-3"><span class="text-slate-400">Communication</span><span>Bluetooth Low Energy</span></p>
+                <p class="flex justify-between gap-3"><span class="text-slate-400">Navigation</span><span>GPS + MapLibre</span></p>
+            </div>
+        </div>
+
+        <div class="panel p-5">
+            <h2 class="text-lg cyan font-bold mb-3">Navigation Preferences</h2>
+            <p class="text-sm text-slate-400 mb-3">Voice guidance</p>
+            <button onclick="toggleVoice()" class="btn btn-dark">Toggle Voice Guidance</button>
+            <p class="text-xs text-slate-500 mt-3">Current setting: <span id="settings-voice-status" class="cyan">ON</span></p>
+        </div>
+    </div>
 </section>
 
-<!-- SENSOR DASHBOARD -->
-<section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+<!-- ABOUT SCREEN -->
+<section id="about-screen" class="hidden fixed inset-0 z-50 overflow-y-auto bg-[#050810] p-4 sm:p-8">
+    <div class="max-w-4xl mx-auto">
+        <div class="flex justify-between items-center mb-6">
+            <div>
+                <h1 class="font-digital text-2xl cyan">ABOUT NEXUS-X</h1>
+                <p class="text-sm text-slate-400 mt-2">Device and project information</p>
+            </div>
+            <button onclick="closeAbout()" class="btn btn-dark">✕ Close</button>
+        </div>
 
-<div class="panel p-5">
-<h2 class="font-digital text-sm cyan mb-5">FUEL LEVEL</h2>
-<div class="font-digital text-5xl text-center green"><span id="fuel-value">--</span>%</div>
-<p class="text-xs text-center text-slate-500 mt-2">LIVE FUEL SENSOR</p>
-<div class="bar mt-6"><div id="fuel-bar" class="bar-fill bg-emerald-400" style="width:0%"></div></div>
-<div class="mt-5 text-xs text-slate-400 flex justify-between">
-<span>Raw sensor</span><span id="fuel-raw" class="cyan">--</span>
-</div>
-</div>
+        <div class="panel p-6 mb-4 text-center">
+            <div class="text-5xl gold mb-3">✦</div>
+            <h2 class="font-digital text-3xl cyan">NEXUS-X</h2>
+            <p class="text-slate-400 mt-2">Intelligent Digital Instrument Cluster</p>
+            <p class="text-xs text-slate-500 mt-3">Premium Digital Instrument Cluster Prototype</p>
+        </div>
 
-<div class="panel p-5">
-<h2 class="font-digital text-sm cyan text-center mb-4">VEHICLE SPEED</h2>
-<div id="speed-gauge" class="gauge" style="--angle:0deg">
-<div class="gauge-inner">
-<div id="speed-value" class="font-digital text-6xl">--</div>
-<div class="text-xs text-slate-400 mt-2">KM / H</div>
-</div>
-</div>
-<div class="text-center mt-5">
-<p class="text-xs text-slate-500">GEAR</p>
-<p id="gear-value" class="font-digital text-3xl amber">--</p>
-</div>
-<p class="text-center text-xs text-slate-500 mt-3">
-Max speed in gear: <span id="gear-max-speed" class="cyan">--</span> km/h
-</p>
-</div>
+        <div class="panel p-5 mb-4">
+            <h2 class="text-lg cyan font-bold mb-3">1. Project Overview</h2>
+            <p class="text-sm text-slate-300 leading-7">
+                NEXUS-X is an intelligent digital instrument cluster prototype designed
+                to display important vehicle information through a digital dashboard.
+                It combines sensor monitoring, real-time data communication,
+                Bluetooth connectivity and GPS-based navigation.
+            </p>
+        </div>
 
-<div class="panel p-5">
-<h2 class="font-digital text-sm cyan mb-5">BATTERY STATUS</h2>
-<div class="font-digital text-5xl text-center cyan">
-<span id="voltage-value">--</span><span class="text-xl"> V</span>
-</div>
-<p class="text-xs text-center text-slate-500 mt-3">LIVE BATTERY VOLTAGE</p>
-<div class="mt-7 bg-slate-900 p-3 rounded-xl">
-<p class="text-xs text-slate-500">CURRENT</p>
-<p class="font-digital text-2xl cyan"><span id="current-value">--</span><span class="text-sm"> mA</span></p>
-</div>
-</div>
+        <div class="panel p-5 mb-4">
+            <h2 class="text-lg cyan font-bold mb-3">2. Main Controller and Display</h2>
+            <p class="text-sm text-slate-300 leading-7">
+                The main display platform is the ESP32-S3 development board.
+                The project targets a 5-inch, 800 × 480 touchscreen display.
+                The controller receives vehicle information and updates the
+                instrument cluster interface.
+            </p>
+        </div>
+
+        <div class="panel p-5 mb-4">
+            <h2 class="text-lg cyan font-bold mb-3">3. Sensors and Components</h2>
+            <div class="space-y-4 text-sm">
+                <div>
+                    <p class="cyan font-bold">ADS1115 Analog-to-Digital Converter</p>
+                    <p class="text-slate-400 mt-1">Reads analog sensor signals and converts them into digital measurements for the controller.</p>
+                </div>
+                <div>
+                    <p class="cyan font-bold">Water-Level Sensor</p>
+                    <p class="text-slate-400 mt-1">Used as a prototype fuel-level sensing method. Its readings are processed to estimate the fuel level.</p>
+                </div>
+                <div>
+                    <p class="cyan font-bold">INA213</p>
+                    <p class="text-slate-400 mt-1">Used in the battery/current monitoring measurement circuit.</p>
+                </div>
+                <div>
+                    <p class="cyan font-bold">MPU6050</p>
+                    <p class="text-slate-400 mt-1">Provides accelerometer and gyroscope measurements for motion and orientation monitoring.</p>
+                </div>
+                <div>
+                    <p class="cyan font-bold">LM35D Temperature Sensor</p>
+                    <p class="text-slate-400 mt-1">Measures temperature and provides an analog output proportional to temperature.</p>
+                </div>
+            </div>
+            <p class="text-xs text-amber-300 mt-4">
+                Note: Actual sensor readings depend on the connected hardware,
+                calibration and firmware. A displayed value is not proof that
+                a sensor is physically connected.
+            </p>
+        </div>
+
+        <div class="panel p-5 mb-4">
+            <h2 class="text-lg cyan font-bold mb-3">4. How the System Works</h2>
+            <div class="space-y-3 text-sm text-slate-300">
+                <p><span class="cyan font-bold">Step 1 — Sensor measurement:</span> Sensors measure vehicle-related parameters.</p>
+                <p><span class="cyan font-bold">Step 2 — Data acquisition:</span> The controller reads the sensor signals. The ADS1115 supports analog measurement.</p>
+                <p><span class="cyan font-bold">Step 3 — Data processing:</span> Firmware converts raw measurements into useful values such as percentages, voltage and other parameters.</p>
+                <p><span class="cyan font-bold">Step 4 — Firebase:</span> Vehicle telemetry is uploaded to the Firebase Realtime Database.</p>
+                <p><span class="cyan font-bold">Step 5 — Website:</span> This dashboard listens for database updates and displays the latest available values.</p>
+                <p><span class="cyan font-bold">Step 6 — Android and BLE:</span> The Android application can forward vehicle and navigation information to the ESP32-S3 display using Bluetooth Low Energy.</p>
+                <p><span class="cyan font-bold">Step 7 — Navigation:</span> Phone GPS and route information are used to provide navigation guidance.</p>
+            </div>
+        </div>
+
+        <div class="panel p-5 mb-4">
+            <h2 class="text-lg cyan font-bold mb-3">5. Main Features</h2>
+            <ul class="list-disc pl-5 text-sm text-slate-300 space-y-2">
+                <li>Live fuel-level monitoring.</li>
+                <li>Digital speedometer and gear information.</li>
+                <li>Battery voltage and current display.</li>
+                <li>Accelerator position monitoring.</li>
+                <li>Left and right indicator status.</li>
+                <li>Firebase real-time telemetry.</li>
+                <li>Android Bluetooth Low Energy communication.</li>
+                <li>GPS location and map-based navigation.</li>
+                <li>Turn-by-turn voice guidance.</li>
+            </ul>
+        </div>
+
+        <div class="panel p-5 mb-4">
+            <h2 class="text-lg cyan font-bold mb-3">6. Data Communication Architecture</h2>
+            <div class="bg-[#080f1b] rounded-xl p-4 text-center text-sm leading-8">
+                <p class="cyan font-bold">Sensors</p>
+                <p>↓</p>
+                <p class="cyan font-bold">Controller / Data Acquisition</p>
+                <p>↓</p>
+                <p class="cyan font-bold">Firebase Realtime Database</p>
+                <p>↓</p>
+                <p class="cyan font-bold">NEXUS-X Web Dashboard / Android Application</p>
+                <p>↓ Bluetooth Low Energy</p>
+                <p class="cyan font-bold">ESP32-S3 Instrument Display</p>
+            </div>
+        </div>
+
+        <div class="panel p-5 mb-4">
+            <h2 class="text-lg cyan font-bold mb-3">7. Safety and Limitations</h2>
+            <p class="text-sm text-slate-300 leading-7">
+                NEXUS-X is an academic prototype and is not a certified automotive
+                instrument cluster. Sensor readings may require calibration.
+                GPS and compass accuracy can vary. Do not depend on this prototype
+                for critical vehicle safety decisions. Always follow road signs
+                and applicable traffic rules.
+            </p>
+        </div>
+
+        <p class="text-center text-xs text-slate-600 py-5">
+            NEXUS-X • Intelligent Digital Instrument Cluster • Prototype
+        </p>
+    </div>
 </section>
-
-<section class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
-<div class="panel p-5">
-<p class="text-xs text-slate-500">ACCELERATOR POSITION</p>
-<p class="font-digital text-3xl cyan mt-3"><span id="accelerator-value">--</span>%</p>
-<div class="bar mt-4"><div id="accelerator-bar" class="bar-fill bg-cyan-400" style="width:0%"></div></div>
-<p class="text-xs text-slate-500 mt-3">Raw sensor: <span id="accelerator-raw" class="cyan">--</span></p>
-</div>
-<div class="panel p-5">
-<p class="text-xs text-slate-500">LIVE SYSTEM STATUS</p>
-<p id="system-status" class="font-digital text-xl amber mt-3">WAITING FOR DATA</p>
-<p class="text-xs text-slate-500 mt-3">Firebase: <span id="firebase-status" class="amber">Connecting...</span></p>
-<p class="text-xs text-slate-500 mt-2">Last update: <span id="sensor-update">--</span></p>
-</div>
-</section>
-
-<!-- NAVIGATION -->
-<section class="panel p-4 mt-5">
-<div class="flex flex-wrap justify-between gap-3 items-center mb-4">
-<div>
-<p class="font-digital text-sm gold">NEXUS-X NAVIGATION</p>
-<p class="text-xs text-slate-400 mt-1">Live GPS • Heading-up map • Turn-by-turn guidance</p>
-</div>
-<span id="gps-status" class="text-sm amber">GPS waiting</span>
-</div>
-
-<div class="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-4">
-<div>
-<div class="flex gap-2 mb-3">
-<input id="destination-input" class="input" placeholder="Search destination or address" autocomplete="off">
-<button id="search-destination" type="button" class="btn btn-gold whitespace-nowrap">GO</button>
-</div>
-
-<div class="flex flex-wrap gap-2 mb-3">
-<button onclick="enableCompass()" class="btn btn-dark">Enable Compass</button>
-<button onclick="centerOnMyLocation()" class="btn btn-dark">My Location</button>
-<button onclick="stopNavigation()" class="btn btn-dark">Stop</button>
-<button onclick="openMotorcycleMaps()" class="btn btn-cyan">Two-wheeler Maps ↗</button>
-</div>
-
-<div id="nexus-map"></div>
-<div class="flex flex-wrap justify-between gap-2 mt-2 text-xs text-slate-500">
-<span id="map-status">Map starting…</span>
-<span id="heading-status">Heading: --°</span>
-</div>
-<div id="route-choices" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3"></div>
-</div>
-
-<div class="space-y-3">
-<div class="nav-banner rounded-xl p-4">
-<p class="text-xs gold tracking-widest">NEXT MANEUVER</p>
-<div class="flex items-center gap-3 mt-3">
-<div id="turn-symbol" class="text-5xl gold">↑</div>
-<div>
-<p id="nav-instruction" class="text-xl font-bold">Choose a destination</p>
-<p id="nav-distance" class="text-sm cyan mt-1">Turn distance will appear here</p>
-</div>
-</div>
-</div>
-
-<div class="turn-card rounded-xl p-4">
-<p class="text-xs text-slate-400">CURRENT LOCATION</p>
-<p id="current-location" class="text-sm cyan mt-1 break-words">Waiting for GPS permission</p>
-<div class="border-t border-slate-700 my-3"></div>
-<p class="text-xs text-slate-400">DESTINATION</p>
-<p id="nav-destination" class="text-sm mt-1 break-words">Not selected</p>
-<div class="border-t border-slate-700 my-3"></div>
-<p class="text-xs text-slate-400">ROUTE SUMMARY</p>
-<p id="route-summary" class="text-sm cyan mt-1">No route selected</p>
-</div>
-
-<div class="panel p-4">
-<div class="flex justify-between">
-<p class="text-xs text-slate-400">VOICE GUIDANCE</p>
-<button id="voice-toggle" onclick="toggleVoice()" class="text-xs cyan">ON</button>
-</div>
-<p class="text-xs text-slate-500 mt-2">Spoken turn alerts when approaching a maneuver.</p>
-<p class="text-xs text-slate-500 mt-3">BLE OUTPUT</p>
-<p id="ble-nav-status" class="text-xs amber mt-1">Waiting for Android bridge</p>
-</div>
-</div>
-</div>
-
-<p class="text-xs text-slate-500 mt-4">
-Safety note: this is a prototype, not a certified navigation device.
-GPS/compass accuracy varies. Follow road signs and use motorcycle-specific routing where available.
-</p>
-</section>
-
-<footer class="text-center text-xs text-slate-600 py-7">
-NEXUS-X • Premium Instrument Cluster Prototype • Live Firebase Telemetry
-</footer>
-</main>
-</div>
 
 <!-- MAP AND NAVIGATION -->
 <script>
-"use strict";
-
-const $ = id => document.getElementById(id);
-let toastTimer=null;
-
-function toast(message){
-const element=$("toast");
-if(!element)return;
-element.textContent=message;
-element.classList.remove("hidden");
-clearTimeout(toastTimer);
-toastTimer=setTimeout(()=>element.classList.add("hidden"),3500);
-}
-window.toast=toast;
-
-function clock(){
-const d=new Date();
-$("date-display").textContent=d.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
-$("time-display").textContent=d.toLocaleTimeString("en-IN");
-}
-clock();
-setInterval(clock,1000);
-
-function switchAuthTab(tab){
-const login=tab==="login";
-$("login-form").classList.toggle("hidden",!login);
-$("signup-form").classList.toggle("hidden",login);
-$("login-tab").className=login?"btn btn-cyan flex-1":"btn btn-dark flex-1";
-$("signup-tab").className=login?"btn btn-dark flex-1":"btn btn-cyan flex-1";
-$("auth-message").classList.add("hidden");
-}
-window.switchAuthTab=switchAuthTab;
-
-function showLogin(){
-$("login-screen").classList.remove("hidden");
-$("protected-content").classList.add("hidden");
-$("protected-content").classList.remove("flex");
-}
-window.showLogin=showLogin;
-
-function showDashboard(user){
-$("login-screen").classList.add("hidden");
-$("protected-content").classList.remove("hidden");
-$("protected-content").classList.add("flex");
-$("user-email-display").textContent=user?.email||"";
-initMap();
-setTimeout(()=>{if(map)map.resize();},300);
-}
-window.showDashboard=showDashboard;
-
-// MAP STATE
-let map=null,userMarker=null,destMarker=null,routeLayers=[];
-let routeOptions=[],selectedRoute=0;
-let gpsWatch=null,lastPosition=null,destination=null;
-let navSteps=[],stepIndex=0,active=false;
-let voiceOn=true,lastSpoken=-1;
-let headingDeg=null,deviceHeading=null,mapReadyPromise=null;
-
-// BLE NAVIGATION STATE
-let latestNavigationPayload=null;
-let lastNavigationForwardTime=0;
-let latestNavigationSignature="";
-
-const mapStyle={
-version:8,
-sources:{
-osm:{
-type:"raster",
-tiles:["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-tileSize:256,
-attribution:"© OpenStreetMap contributors"
-}
-},
-layers:[{id:"osm",type:"raster",source:"osm"}]
-};
-
-function initMap(){
-if(map||!$("nexus-map"))return;
-if(!window.maplibregl){
-$("map-status").textContent="Map library did not load. Check internet.";
-return;
-}
-
-map=new maplibregl.Map({
-container:"nexus-map",
-style:mapStyle,
-center:[78.9629,20.5937],
-zoom:4,
-attributionControl:true
-});
-
-mapReadyPromise=new Promise((resolve,reject)=>{
-const timeout=setTimeout(()=>reject(new Error("Map loading timed out. Check internet.")),20000);
-map.once("load",()=>{
-clearTimeout(timeout);
-$("map-status").textContent="Map ready";
-map.resize();
-resolve();
-});
-map.on("error",event=>{
-console.warn("NEXUS-X map error:",event?.error||event);
-$("map-status").textContent="Map tile/network issue";
-});
-});
-
-map.addControl(new maplibregl.NavigationControl(),"top-right");
-}
-
-async function waitForMap(){
-if(!map)initMap();
-if(!map)throw new Error("Map could not start. Check internet.");
-if(map.loaded())return;
-if(!mapReadyPromise)mapReadyPromise=new Promise(resolve=>map.once("load",resolve));
-await mapReadyPromise;
-}
-
-function setStatus(status,color="amber"){
-$("gps-status").textContent=status;
-$("gps-status").className="text-sm "+color;
-}
-
-function rad(value){return value*Math.PI/180;}
-
-function distance(a,b){
-const R=6371000;
-const d1=rad(b.lat-a.lat);
-const d2=rad(b.lon-a.lon);
-const q=Math.sin(d1/2)**2+
-Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(d2/2)**2;
-return 2*R*Math.atan2(Math.sqrt(q),Math.sqrt(1-q));
-}
-
-function fmt(m){
-return m<1000?Math.round(m)+" m":(m/1000).toFixed(1)+" km";
-}
-
-function currentCoords(position){
-return {
-lat:position.coords.latitude,
-lon:position.coords.longitude,
-accuracy:position.coords.accuracy,
-course:position.coords.heading,
-speed:position.coords.speed
-};
-}
-
-function updateLocation(position){
-lastPosition=currentCoords(position);
-
-$("current-location").textContent=
-lastPosition.lat.toFixed(5)+", "+lastPosition.lon.toFixed(5)+
-" • ±"+Math.round(lastPosition.accuracy||0)+" m";
-
-setStatus("GPS location available","green");
-
-if(!map)return;
-
-if(!userMarker){
-userMarker=new maplibregl.Marker({color:"#51e8f1"})
-.setLngLat([lastPosition.lon,lastPosition.lat])
-.setPopup(new maplibregl.Popup().setText("Your location"))
-.addTo(map);
-}else{
-userMarker.setLngLat([lastPosition.lon,lastPosition.lat]);
-}
-}
-
-function updateBearing(){
-let heading=headingDeg;
-
-if(Number.isFinite(lastPosition?.course)&&lastPosition.course>=0&&lastPosition.speed>1.2){
-heading=lastPosition.course;
-}else if(Number.isFinite(deviceHeading)){
-heading=deviceHeading;
-}
-
-if(Number.isFinite(heading)){
-headingDeg=(heading+360)%360;
-$("heading-status").textContent="Heading: "+Math.round(headingDeg)+"°";
-if(map&&active)map.setBearing(headingDeg);
-}
-}
-
-async function enableCompass(){
-try{
-if(typeof DeviceOrientationEvent!=="undefined"&&
-typeof DeviceOrientationEvent.requestPermission==="function"){
-const permission=await DeviceOrientationEvent.requestPermission();
-if(permission!=="granted")throw new Error("Compass permission denied");
-}
-window.addEventListener("deviceorientationabsolute",orientationHandler,true);
-window.addEventListener("deviceorientation",orientationHandler,true);
-toast("Compass enabled.");
-}catch(error){
-toast("Compass unavailable: "+error.message);
-}
-}
-
-function orientationHandler(event){
-const heading=Number.isFinite(event.webkitCompassHeading)
-?event.webkitCompassHeading
-:(event.absolute&&Number.isFinite(event.alpha)?360-event.alpha:null);
-
-if(heading!==null){
-deviceHeading=heading;
-updateBearing();
-}
-}
-
-function clearRoutes(){
-if(!map)return;
-routeLayers.forEach(id=>{
-if(map.getLayer(id))map.removeLayer(id);
-if(map.getSource(id))map.removeSource(id);
-});
-routeLayers=[];
-}
-
-function addRoute(route,index){
-const id="route-"+index;
-map.addSource(id,{
-type:"geojson",
-data:{type:"Feature",properties:{},geometry:route.geometry}
-});
-map.addLayer({
-id,
-type:"line",
-source:id,
-layout:{"line-join":"round","line-cap":"round"},
-paint:{
-"line-color":index===selectedRoute?"#48e5ee":"#9b8b69",
-"line-width":index===selectedRoute?7:4,
-"line-opacity":index===selectedRoute?.95:.55
-}
-});
-routeLayers.push(id);
-}
-
-function showRoutes(){
-if(!map||!routeOptions.length)return;
-clearRoutes();
-routeOptions.forEach(addRoute);
-
-const route=routeOptions[selectedRoute];
-if(!route)return;
-
-const coordinates=route.geometry.coordinates;
-const bounds=coordinates.reduce(
-(b,c)=>b.extend(c),
-new maplibregl.LngLatBounds(coordinates[0],coordinates[0])
-);
-map.fitBounds(bounds,{padding:55});
-
-const container=$("route-choices");
-container.replaceChildren();
-
-routeOptions.forEach((route,index)=>{
-const button=document.createElement("button");
-button.type="button";
-button.className="route-option "+(index===selectedRoute?"selected":"");
-
-const heading=document.createElement("b");
-heading.className="text-sm";
-heading.textContent=index===0?"Recommended route":"Alternative "+(index+1);
-
-const distanceLabel=document.createElement("span");
-distanceLabel.className="text-xs cyan";
-distanceLabel.textContent=fmt(route.distance);
-
-const top=document.createElement("div");
-top.className="flex justify-between";
-top.append(heading,distanceLabel);
-
-const duration=document.createElement("p");
-duration.className="text-xs text-slate-400 mt-1";
-duration.textContent="Approx. "+Math.round(route.duration/60)+" min";
-
-button.append(top,duration);
-button.addEventListener("click",()=>chooseRoute(index));
-container.append(button);
-});
-}
-
-function chooseRoute(index){
-selectedRoute=index;
-useSelectedRoute();
-showRoutes();
-}
-
-function maneuverName(maneuver){
-const type=String(maneuver?.type||"").toLowerCase();
-const modifier=String(maneuver?.modifier||"").toLowerCase().replaceAll(" ","_");
-
-if(type==="arrive")return "arrived";
-if(type==="uturn")return "uturn";
-if(type==="roundabout"||type==="rotary")return "roundabout";
-if(type==="depart"||type==="continue")return "straight";
-
-if(modifier.includes("slight_left"))return "slight_left";
-if(modifier.includes("slight_right"))return "slight_right";
-if(modifier.includes("sharp_left"))return "left";
-if(modifier.includes("sharp_right"))return "right";
-if(modifier==="left")return "left";
-if(modifier==="right")return "right";
-if(modifier==="straight")return "straight";
-if(modifier==="uturn")return "uturn";
-
-return "straight";
-}
-
-function turnText(maneuver){
-const type=maneuver.type;
-const modifier=(maneuver.modifier||"").replaceAll("_"," ");
-
-if(type==="arrive")return "You have arrived";
-if(type==="roundabout"||type==="rotary")return "Enter roundabout";
-if(type==="uturn")return "Make a U-turn";
-if(type==="depart")return "Start your journey";
-
-return({
-"left":"Turn left",
-"right":"Turn right",
-"straight":"Continue straight",
-"slight left":"Keep left",
-"slight right":"Keep right",
-"sharp left":"Sharp left",
-"sharp right":"Sharp right"
-})[modifier]||"Continue on the road";
-}
-
-async function geocode(query){
-const controller=new AbortController();
-const timer=setTimeout(()=>controller.abort(),15000);
-
-try{
-const photonURL="https://photon.komoot.io/api/?limit=1&lang=en&q="+encodeURIComponent(query);
-const photonResponse=await fetch(photonURL,{
-headers:{"Accept":"application/json"},
-signal:controller.signal
-});
-
-if(photonResponse.ok){
-const photonData=await photonResponse.json();
-const feature=photonData.features?.[0];
-
-if(feature?.geometry?.coordinates?.length===2){
-const [lon,lat]=feature.geometry.coordinates;
-const props=feature.properties||{};
-const name=[props.name,props.street,props.city,props.state,props.country]
-.filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(", ");
-
-return {lat:Number(lat),lon:Number(lon),name:name||query};
-}
-}
-
-const fallbackURL="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="+encodeURIComponent(query);
-const response=await fetch(fallbackURL,{
-headers:{"Accept":"application/json"},
-signal:controller.signal
-});
-
-if(!response.ok)throw new Error("Destination search service returned HTTP "+response.status);
-
-const results=await response.json();
-if(!results.length)throw new Error("Destination not found. Try a more specific place name.");
-
-return {
-lat:Number(results[0].lat),
-lon:Number(results[0].lon),
-name:results[0].display_name||query
-};
-
-}catch(error){
-if(error.name==="AbortError")throw new Error("Destination search timed out. Check internet.");
-if(error instanceof TypeError)throw new Error("Cannot reach destination search service. Check internet.");
-throw error;
-}finally{
-clearTimeout(timer);
-}
-}
-
-async function getRoutes(start,end){
-const path=`${start.lon},${start.lat};${end.lon},${end.lat}`;
-const url="https://router.project-osrm.org/route/v1/driving/"+path+
-"?alternatives=true&overview=full&geometries=geojson&steps=true";
-
-const response=await fetch(url);
-if(!response.ok)throw new Error("Road routing service unavailable");
-
-const data=await response.json();
-if(data.code!=="Ok"||!data.routes?.length)throw new Error("No road route found");
-
-return data.routes;
-}
-
-function useSelectedRoute(){
-const route=routeOptions[selectedRoute];
-if(!route)return;
-
-navSteps=route.legs[0].steps.map(step=>({
-text:turnText(step.maneuver),
-distance:step.distance,
-at:{
-lon:step.maneuver.location[0],
-lat:step.maneuver.location[1]
-},
-road:step.name||"",
-type:step.maneuver.type,
-modifier:step.maneuver.modifier||""
-})).filter(step=>step.type!=="depart");
-
-stepIndex=0;
-lastSpoken=-1;
-
-$("route-summary").textContent=
-fmt(route.distance)+" • about "+Math.round(route.duration/60)+" min";
-
-updateTurn(true);
-}
-
-function symbolFor(text){
-const value=text.toLowerCase();
-if(value.includes("left"))return "↰";
-if(value.includes("right"))return "↱";
-if(value.includes("u-turn"))return "↶";
-if(value.includes("roundabout"))return "⟳";
-if(value.includes("arrived"))return "✓";
-return "↑";
-}
-
-function say(message){
-if(!voiceOn||!("speechSynthesis" in window))return;
-speechSynthesis.cancel();
-
-const utterance=new SpeechSynthesisUtterance(message);
-utterance.lang="en-IN";
-utterance.rate=.95;
-speechSynthesis.speak(utterance);
-}
-
-function updateTurn(announce=false){
-const step=navSteps[stepIndex];
-
-if(!step){
-$("nav-instruction").textContent="You have arrived";
-$("nav-distance").textContent="Destination reached";
-$("turn-symbol").textContent="✓";
-say("You have reached your destination");
-stopNavigation(false);
-return;
-}
-
-$("nav-instruction").textContent=step.text;
-$("turn-symbol").textContent=symbolFor(step.text);
-$("nav-distance").textContent=step.road||"Follow the route";
-
-if(announce)say(step.text+(step.road?" onto "+step.road:""));
-
-sendNavToAndroid(step,0);
-}
-
-async function startNavigation(){
-const query=$("destination-input").value.trim();
-
-if(!query){
-toast("Enter a destination first");
-$("destination-input").focus();
-return;
-}
-
-if(!navigator.geolocation){
-toast("GPS is unavailable in this browser.");
-return;
-}
-
-if(!window.isSecureContext){
-toast("Location search requires HTTPS.");
-return;
-}
-
-const button=$("search-destination");
-button.disabled=true;
-button.textContent="SEARCHING…";
-setStatus("Searching destination…","amber");
-
-try{
-destination=await geocode(query);
-$("nav-destination").textContent=destination.name;
-
-await waitForMap();
-
-if(!lastPosition){
-setStatus("Waiting for phone GPS…","amber");
-toast("Allow location permission when Android asks.");
-
-lastPosition=await new Promise((resolve,reject)=>{
-navigator.geolocation.getCurrentPosition(position=>{
-updateLocation(position);
-resolve(lastPosition);
-},error=>{
-const messages={
-1:"Location permission denied. Allow location permission for NEXUS-X.",
-2:"GPS position unavailable. Turn on phone Location.",
-3:"GPS timed out. Move near a window or outdoors."
-};
-reject(new Error(messages[error.code]||error.message||"Could not get GPS location."));
-},{enableHighAccuracy:true,timeout:30000,maximumAge:0});
-});
-}
-
-await buildRouteFrom(lastPosition);
-
-active=true;
-setStatus("GPS navigation active","green");
-
-if(gpsWatch!==null)navigator.geolocation.clearWatch(gpsWatch);
-
-gpsWatch=navigator.geolocation.watchPosition(
-onGPS,errorGPS,
-{enableHighAccuracy:true,maximumAge:0,timeout:30000}
-);
-
-if(navSteps[stepIndex])sendNavToAndroid(navSteps[stepIndex],0);
-
-toast("Route ready. NEXUS-X remains open.");
-
-}catch(error){
-console.error("NEXUS-X navigation error:",error);
-active=false;
-setStatus("Navigation error","red");
-$("map-status").textContent=error.message||"Navigation failed";
-toast(error.message||"Could not start navigation.");
-}finally{
-button.disabled=false;
-button.textContent="GO";
-}
-}
-window.startNavigation=startNavigation;
-
-async function buildRouteFrom(start){
-setStatus("Calculating road route…");
-await waitForMap();
-
-routeOptions=await getRoutes(start,destination);
-selectedRoute=0;
-
-if(destMarker)destMarker.remove();
-
-destMarker=new maplibregl.Marker({color:"#e0bd78"})
-.setLngLat([destination.lon,destination.lat])
-.setPopup(new maplibregl.Popup().setText("Destination"))
-.addTo(map);
-
-showRoutes();
-useSelectedRoute();
-}
-
-async function onGPS(position){
-updateLocation(position);
-updateBearing();
-
-if(!active||!destination)return;
-
-const here={lat:lastPosition.lat,lon:lastPosition.lon};
-
-if(map){
-map.easeTo({
-center:[here.lon,here.lat],
-zoom:Math.max(map.getZoom(),16),
-duration:500
-});
-}
-
-const step=navSteps[stepIndex];
-if(!step)return;
-
-const metres=distance(here,step.at);
-
-$("nav-distance").textContent=
-"Next turn in "+fmt(metres)+(step.road?" • "+step.road:"");
-
-sendNavToAndroid(step,metres);
-
-if(metres<220&&lastSpoken!==stepIndex){
-lastSpoken=stepIndex;
-say(step.text+" in "+fmt(metres)+(step.road?", onto "+step.road:""));
-}
-
-if(metres<28){
-stepIndex++;
-updateTurn(true);
-}
-}
-
-function errorGPS(error){
-const messages={
-1:"Location permission denied. Allow location for this website/app.",
-2:"GPS position unavailable. Check Location settings.",
-3:"GPS timed out. Move to an open area and retry."
-};
-
-const message=messages[error.code]||error.message||"GPS error";
-setStatus(message,"red");
-toast(message);
-}
-
-function centerOnMyLocation(){
-if(!lastPosition){
-navigator.geolocation?.getCurrentPosition(position=>{
-updateLocation(position);
-map?.easeTo({
-center:[lastPosition.lon,lastPosition.lat],
-zoom:16
-});
-},errorGPS,{enableHighAccuracy:true,timeout:20000,maximumAge:0});
-return;
-}
-
-map?.easeTo({
-center:[lastPosition.lon,lastPosition.lat],
-zoom:16
-});
-}
-
-// ANDROID NAVIGATION GATT BRIDGE
-function sendNavigationPayload(payload){
-latestNavigationPayload=payload;
-
-if(!window.AndroidBridge||
-typeof window.AndroidBridge.sendNavigationUpdate!=="function"){
-$("ble-nav-status").textContent="Web preview only — Android bridge unavailable";
-return false;
-}
-
-try{
-window.AndroidBridge.sendNavigationUpdate(JSON.stringify(payload));
-$("ble-nav-status").textContent="Navigation data sent to Android BLE GATT";
-lastNavigationForwardTime=Date.now();
-return true;
-}catch(error){
-console.error("NEXUS-X navigation bridge error:",error);
-$("ble-nav-status").textContent="Android bridge error";
-return false;
-}
-}
-
-function sendNavToAndroid(step,metres){
-const payload={
-type:"navigation",
-active:true,
-instruction:step.text||"Continue",
-road:step.road||"",
-destination:destination?.name||"",
-distance_m:Math.max(0,Math.round(metres||step.distance||0)),
-maneuver:maneuverName(step),
-latitude:lastPosition?.lat??null,
-longitude:lastPosition?.lon??null,
-heading:headingDeg??null,
-updated_at:Date.now()
-};
-
-const signature=JSON.stringify({
-instruction:payload.instruction,
-road:payload.road,
-destination:payload.destination,
-maneuver:payload.maneuver,
-latitude:payload.latitude,
-longitude:payload.longitude,
-heading:payload.heading,
-distance_m:Math.round(payload.distance_m/5)*5
-});
-
-if(signature!==latestNavigationSignature){
-latestNavigationSignature=signature;
-sendNavigationPayload(payload);
-}else if(Date.now()-lastNavigationForwardTime>2500){
-sendNavigationPayload(payload);
-}
-
-window.dispatchEvent(new CustomEvent("nexus-navigation",{detail:payload}));
-}
-
-function sendNavigationStopToAndroid(){
-const payload={
-type:"navigation",
-active:false,
-instruction:"Navigation stopped",
-road:"",
-destination:destination?.name||"",
-distance_m:0,
-maneuver:"straight",
-latitude:lastPosition?.lat??null,
-longitude:lastPosition?.lon??null,
-heading:headingDeg??null,
-updated_at:Date.now()
-};
-
-latestNavigationSignature="";
-sendNavigationPayload(payload);
-}
-
-// Android can call this after BLE connection is established.
-window.sendLatestNavigationToAndroid=function(){
-if(!latestNavigationPayload)return false;
-
-if(!window.AndroidBridge||
-typeof window.AndroidBridge.sendNavigationUpdate!=="function")return false;
-
-try{
-window.AndroidBridge.sendNavigationUpdate(JSON.stringify(latestNavigationPayload));
-lastNavigationForwardTime=Date.now();
-$("ble-nav-status").textContent="Latest navigation sent to Android";
-return true;
-}catch(error){
-console.error("Latest navigation forwarding error:",error);
-return false;
-}
-};
-
-// Android can call this to update the website BLE status.
-window.updateAndroidBleStatus=function(status){
-const value=String(status||"").toLowerCase();
-const element=$("bluetooth-status");
-
-if(!element)return;
-
-if(value.includes("connect")&&!value.includes("disconnect")){
-element.textContent="Android BLE connected";
-element.className="text-sm green";
-}else if(value.includes("disconnect")||value.includes("error")){
-element.textContent="Android BLE disconnected";
-element.className="text-sm red";
-}else{
-element.textContent=String(status||"BLE status unknown");
-element.className="text-sm amber";
-}
-};
-
-function stopNavigation(show=true){
-active=false;
-
-if(gpsWatch!==null){
-navigator.geolocation.clearWatch(gpsWatch);
-gpsWatch=null;
-}
-
-if("speechSynthesis" in window)speechSynthesis.cancel();
-
-sendNavigationStopToAndroid();
-setStatus("Navigation stopped");
-
-if(show)toast("Navigation stopped");
-}
-
-window.stopNavigation=stopNavigation;
-
-function toggleVoice(){
-voiceOn=!voiceOn;
-$("voice-toggle").textContent=voiceOn?"ON":"OFF";
-
-if(!voiceOn&&"speechSynthesis" in window){
-speechSynthesis.cancel();
-}
-}
-
-function openMotorcycleMaps(){
-if(!destination)return toast("Choose a destination first");
-
-const url="https://www.google.com/maps/dir/?api=1&destination="+
-encodeURIComponent(destination.lat+","+destination.lon)+
-"&travelmode=two-wheeler";
-
-if(window.AndroidBridge&&typeof window.AndroidBridge.openExternalUrl==="function"){
-window.AndroidBridge.openExternalUrl(url);
-}else{
-window.open(url,"_blank","noopener,noreferrer");
-}
-}
-
-document.addEventListener("DOMContentLoaded",()=>{
-$("search-destination")?.addEventListener("click",event=>{
-event.preventDefault();
-event.stopPropagation();
-startNavigation();
-});
-
-$("destination-input")?.addEventListener("keydown",event=>{
-if(event.key==="Enter"){
-event.preventDefault();
-event.stopPropagation();
-startNavigation();
-}
-});
-});
-
-window.addEventListener("beforeunload",()=>{
-if(gpsWatch!==null)navigator.geolocation.clearWatch(gpsWatch);
-});
+    "use strict";
+
+    const $ = id => document.getElementById(id);
+    let toastTimer=null;
+
+    function toast(message){
+    const element=$("toast");
+    if(!element)return;
+    element.textContent=message;
+    element.classList.remove("hidden");
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(()=>element.classList.add("hidden"),3500);
+    }
+    window.toast=toast;
+
+    function clock(){
+    const d=new Date();
+    $("date-display").textContent=d.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
+    $("time-display").textContent=d.toLocaleTimeString("en-IN");
+    }
+    clock();
+    setInterval(clock,1000);
+
+    function switchAuthTab(tab){
+    const login=tab==="login";
+    $("login-form").classList.toggle("hidden",!login);
+    $("signup-form").classList.toggle("hidden",login);
+    $("login-tab").className=login?"btn btn-cyan flex-1":"btn btn-dark flex-1";
+    $("signup-tab").className=login?"btn btn-dark flex-1":"btn btn-cyan flex-1";
+    $("auth-message").classList.add("hidden");
+    }
+    window.switchAuthTab=switchAuthTab;
+
+    function showLogin(){
+    $("login-screen").classList.remove("hidden");
+    $("protected-content").classList.add("hidden");
+    $("protected-content").classList.remove("flex");
+    }
+    window.showLogin=showLogin;
+
+    function showDashboard(user){
+    $("login-screen").classList.add("hidden");
+    $("protected-content").classList.remove("hidden");
+    $("protected-content").classList.add("flex");
+    $("user-email-display").textContent=user?.email||"";
+    initMap();
+    setTimeout(()=>{if(map)map.resize();},300);
+    }
+    window.showDashboard=showDashboard;
+
+    // MAP STATE
+    let map=null,userMarker=null,destMarker=null,routeLayers=[];
+    let routeOptions=[],selectedRoute=0;
+    let gpsWatch=null,lastPosition=null,destination=null;
+    let navSteps=[],stepIndex=0,active=false;
+    let voiceOn=true,lastSpoken=-1;
+    let headingDeg=null,deviceHeading=null,mapReadyPromise=null;
+
+    // BLE NAVIGATION STATE
+    let latestNavigationPayload=null;
+    let lastNavigationForwardTime=0;
+    let latestNavigationSignature="";
+
+    const mapStyle={
+    version:8,
+    sources:{
+    osm:{
+    type:"raster",
+    tiles:["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+    tileSize:256,
+    attribution:"© OpenStreetMap contributors"
+    }
+    },
+    layers:[{id:"osm",type:"raster",source:"osm"}]
+    };
+
+    function initMap(){
+    if(map||!$("nexus-map"))return;
+    if(!window.maplibregl){
+    $("map-status").textContent="Map library did not load. Check internet.";
+    return;
+    }
+
+    map=new maplibregl.Map({
+    container:"nexus-map",
+    style:mapStyle,
+    center:[78.9629,20.5937],
+    zoom:4,
+    attributionControl:true
+    });
+
+    mapReadyPromise=new Promise((resolve,reject)=>{
+    const timeout=setTimeout(()=>reject(new Error("Map loading timed out. Check internet.")),20000);
+    map.once("load",()=>{
+    clearTimeout(timeout);
+    $("map-status").textContent="Map ready";
+    map.resize();
+    resolve();
+    });
+    map.on("error",event=>{
+    console.warn("NEXUS-X map error:",event?.error||event);
+    $("map-status").textContent="Map tile/network issue";
+    });
+    });
+
+    map.addControl(new maplibregl.NavigationControl(),"top-right");
+    }
+
+    async function waitForMap(){
+    if(!map)initMap();
+    if(!map)throw new Error("Map could not start. Check internet.");
+    if(map.loaded())return;
+    if(!mapReadyPromise)mapReadyPromise=new Promise(resolve=>map.once("load",resolve));
+    await mapReadyPromise;
+    }
+
+    function setStatus(status,color="amber"){
+    $("gps-status").textContent=status;
+    $("gps-status").className="text-sm "+color;
+    }
+
+    function rad(value){return value*Math.PI/180;}
+
+    function distance(a,b){
+    const R=6371000;
+    const d1=rad(b.lat-a.lat);
+    const d2=rad(b.lon-a.lon);
+    const q=Math.sin(d1/2)**2+
+    Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(d2/2)**2;
+    return 2*R*Math.atan2(Math.sqrt(q),Math.sqrt(1-q));
+    }
+
+    function fmt(m){
+    return m<1000?Math.round(m)+" m":(m/1000).toFixed(1)+" km";
+    }
+
+    function currentCoords(position){
+    return {
+    lat:position.coords.latitude,
+    lon:position.coords.longitude,
+    accuracy:position.coords.accuracy,
+    course:position.coords.heading,
+    speed:position.coords.speed
+    };
+    }
+
+    function updateLocation(position){
+    lastPosition=currentCoords(position);
+
+    $("current-location").textContent=
+    lastPosition.lat.toFixed(5)+", "+lastPosition.lon.toFixed(5)+
+    " • ±"+Math.round(lastPosition.accuracy||0)+" m";
+
+    setStatus("GPS location available","green");
+
+    if(!map)return;
+
+    if(!userMarker){
+    userMarker=new maplibregl.Marker({color:"#51e8f1"})
+    .setLngLat([lastPosition.lon,lastPosition.lat])
+    .setPopup(new maplibregl.Popup().setText("Your location"))
+    .addTo(map);
+    }else{
+    userMarker.setLngLat([lastPosition.lon,lastPosition.lat]);
+    }
+    }
+
+    function updateBearing(){
+    let heading=headingDeg;
+
+    if(Number.isFinite(lastPosition?.course)&&lastPosition.course>=0&&lastPosition.speed>1.2){
+    heading=lastPosition.course;
+    }else if(Number.isFinite(deviceHeading)){
+    heading=deviceHeading;
+    }
+
+    if(Number.isFinite(heading)){
+    headingDeg=(heading+360)%360;
+    $("heading-status").textContent="Heading: "+Math.round(headingDeg)+"°";
+    if(map&&active)map.setBearing(headingDeg);
+    }
+    }
+
+    async function enableCompass(){
+    try{
+    if(typeof DeviceOrientationEvent!=="undefined"&&
+    typeof DeviceOrientationEvent.requestPermission==="function"){
+    const permission=await DeviceOrientationEvent.requestPermission();
+    if(permission!=="granted")throw new Error("Compass permission denied");
+    }
+    window.addEventListener("deviceorientationabsolute",orientationHandler,true);
+    window.addEventListener("deviceorientation",orientationHandler,true);
+    toast("Compass enabled.");
+    }catch(error){
+    toast("Compass unavailable: "+error.message);
+    }
+    }
+
+    function orientationHandler(event){
+    const heading=Number.isFinite(event.webkitCompassHeading)
+    ?event.webkitCompassHeading
+    :(event.absolute&&Number.isFinite(event.alpha)?360-event.alpha:null);
+
+    if(heading!==null){
+    deviceHeading=heading;
+    updateBearing();
+    }
+    }
+
+    function clearRoutes(){
+    if(!map)return;
+    routeLayers.forEach(id=>{
+    if(map.getLayer(id))map.removeLayer(id);
+    if(map.getSource(id))map.removeSource(id);
+    });
+    routeLayers=[];
+    }
+
+    function addRoute(route,index){
+    const id="route-"+index;
+    map.addSource(id,{
+    type:"geojson",
+    data:{type:"Feature",properties:{},geometry:route.geometry}
+    });
+    map.addLayer({
+    id,
+    type:"line",
+    source:id,
+    layout:{"line-join":"round","line-cap":"round"},
+    paint:{
+    "line-color":index===selectedRoute?"#48e5ee":"#9b8b69",
+    "line-width":index===selectedRoute?7:4,
+    "line-opacity":index===selectedRoute?.95:.55
+    }
+    });
+    routeLayers.push(id);
+    }
+
+    function showRoutes(){
+    if(!map||!routeOptions.length)return;
+    clearRoutes();
+    routeOptions.forEach(addRoute);
+
+    const route=routeOptions[selectedRoute];
+    if(!route)return;
+
+    const coordinates=route.geometry.coordinates;
+    const bounds=coordinates.reduce(
+    (b,c)=>b.extend(c),
+    new maplibregl.LngLatBounds(coordinates[0],coordinates[0])
+    );
+    map.fitBounds(bounds,{padding:55});
+
+    const container=$("route-choices");
+    container.replaceChildren();
+
+    routeOptions.forEach((route,index)=>{
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="route-option "+(index===selectedRoute?"selected":"");
+
+    const heading=document.createElement("b");
+    heading.className="text-sm";
+    heading.textContent=index===0?"Recommended route":"Alternative "+(index+1);
+
+    const distanceLabel=document.createElement("span");
+    distanceLabel.className="text-xs cyan";
+    distanceLabel.textContent=fmt(route.distance);
+
+    const top=document.createElement("div");
+    top.className="flex justify-between";
+    top.append(heading,distanceLabel);
+
+    const duration=document.createElement("p");
+    duration.className="text-xs text-slate-400 mt-1";
+    duration.textContent="Approx. "+Math.round(route.duration/60)+" min";
+
+    button.append(top,duration);
+    button.addEventListener("click",()=>chooseRoute(index));
+    container.append(button);
+    });
+    }
+
+    function chooseRoute(index){
+    selectedRoute=index;
+    useSelectedRoute();
+    showRoutes();
+    }
+
+    function maneuverName(maneuver){
+    const type=String(maneuver?.type||"").toLowerCase();
+    const modifier=String(maneuver?.modifier||"").toLowerCase().replaceAll(" ","_");
+
+    if(type==="arrive")return "arrived";
+    if(type==="uturn")return "uturn";
+    if(type==="roundabout"||type==="rotary")return "roundabout";
+    if(type==="depart"||type==="continue")return "straight";
+
+    if(modifier.includes("slight_left"))return "slight_left";
+    if(modifier.includes("slight_right"))return "slight_right";
+    if(modifier.includes("sharp_left"))return "left";
+    if(modifier.includes("sharp_right"))return "right";
+    if(modifier==="left")return "left";
+    if(modifier==="right")return "right";
+    if(modifier==="straight")return "straight";
+    if(modifier==="uturn")return "uturn";
+
+    return "straight";
+    }
+
+    function turnText(maneuver){
+    const type=maneuver.type;
+    const modifier=(maneuver.modifier||"").replaceAll("_"," ");
+
+    if(type==="arrive")return "You have arrived";
+    if(type==="roundabout"||type==="rotary")return "Enter roundabout";
+    if(type==="uturn")return "Make a U-turn";
+    if(type==="depart")return "Start your journey";
+
+    return({
+    "left":"Turn left",
+    "right":"Turn right",
+    "straight":"Continue straight",
+    "slight left":"Keep left",
+    "slight right":"Keep right",
+    "sharp left":"Sharp left",
+    "sharp right":"Sharp right"
+    })[modifier]||"Continue on the road";
+    }
+
+    async function geocode(query){
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),15000);
+
+    try{
+    const photonURL="https://photon.komoot.io/api/?limit=1&lang=en&q="+encodeURIComponent(query);
+    const photonResponse=await fetch(photonURL,{
+    headers:{"Accept":"application/json"},
+    signal:controller.signal
+    });
+
+    if(photonResponse.ok){
+    const photonData=await photonResponse.json();
+    const feature=photonData.features?.[0];
+
+    if(feature?.geometry?.coordinates?.length===2){
+    const [lon,lat]=feature.geometry.coordinates;
+    const props=feature.properties||{};
+    const name=[props.name,props.street,props.city,props.state,props.country]
+    .filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(", ");
+
+    return {lat:Number(lat),lon:Number(lon),name:name||query};
+    }
+    }
+
+    const fallbackURL="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="+encodeURIComponent(query);
+    const response=await fetch(fallbackURL,{
+    headers:{"Accept":"application/json"},
+    signal:controller.signal
+    });
+
+    if(!response.ok)throw new Error("Destination search service returned HTTP "+response.status);
+
+    const results=await response.json();
+    if(!results.length)throw new Error("Destination not found. Try a more specific place name.");
+
+    return {
+    lat:Number(results[0].lat),
+    lon:Number(results[0].lon),
+    name:results[0].display_name||query
+    };
+
+    }catch(error){
+    if(error.name==="AbortError")throw new Error("Destination search timed out. Check internet.");
+    if(error instanceof TypeError)throw new Error("Cannot reach destination search service. Check internet.");
+    throw error;
+    }finally{
+    clearTimeout(timer);
+    }
+    }
+
+    async function getRoutes(start,end){
+    const path=`${start.lon},${start.lat};${end.lon},${end.lat}`;
+    const url="https://router.project-osrm.org/route/v1/driving/"+path+
+    "?alternatives=true&overview=full&geometries=geojson&steps=true";
+
+    const response=await fetch(url);
+    if(!response.ok)throw new Error("Road routing service unavailable");
+
+    const data=await response.json();
+    if(data.code!=="Ok"||!data.routes?.length)throw new Error("No road route found");
+
+    return data.routes;
+    }
+
+    function useSelectedRoute(){
+    const route=routeOptions[selectedRoute];
+    if(!route)return;
+
+    navSteps=route.legs[0].steps.map(step=>({
+    text:turnText(step.maneuver),
+    distance:step.distance,
+    at:{
+    lon:step.maneuver.location[0],
+    lat:step.maneuver.location[1]
+    },
+    road:step.name||"",
+    type:step.maneuver.type,
+    modifier:step.maneuver.modifier||""
+    })).filter(step=>step.type!=="depart");
+
+    stepIndex=0;
+    lastSpoken=-1;
+
+    $("route-summary").textContent=
+    fmt(route.distance)+" • about "+Math.round(route.duration/60)+" min";
+
+    updateTurn(true);
+    }
+
+    function symbolFor(text){
+    const value=text.toLowerCase();
+    if(value.includes("left"))return "↰";
+    if(value.includes("right"))return "↱";
+    if(value.includes("u-turn"))return "↶";
+    if(value.includes("roundabout"))return "⟳";
+    if(value.includes("arrived"))return "✓";
+    return "↑";
+    }
+
+    function say(message){
+    if(!voiceOn||!("speechSynthesis" in window))return;
+    speechSynthesis.cancel();
+
+    const utterance=new SpeechSynthesisUtterance(message);
+    utterance.lang="en-IN";
+    utterance.rate=.95;
+    speechSynthesis.speak(utterance);
+    }
+
+    function updateTurn(announce=false){
+    const step=navSteps[stepIndex];
+
+    if(!step){
+    $("nav-instruction").textContent="You have arrived";
+    $("nav-distance").textContent="Destination reached";
+    $("turn-symbol").textContent="✓";
+    say("You have reached your destination");
+    stopNavigation(false);
+    return;
+    }
+
+    $("nav-instruction").textContent=step.text;
+    $("turn-symbol").textContent=symbolFor(step.text);
+    $("nav-distance").textContent=step.road||"Follow the route";
+
+    if(announce)say(step.text+(step.road?" onto "+step.road:""));
+
+    sendNavToAndroid(step,0);
+    }
+
+    async function startNavigation(){
+    const query=$("destination-input").value.trim();
+
+    if(!query){
+    toast("Enter a destination first");
+    $("destination-input").focus();
+    return;
+    }
+
+    if(!navigator.geolocation){
+    toast("GPS is unavailable in this browser.");
+    return;
+    }
+
+    if(!window.isSecureContext){
+    toast("Location search requires HTTPS.");
+    return;
+    }
+
+    const button=$("search-destination");
+    button.disabled=true;
+    button.textContent="SEARCHING…";
+    setStatus("Searching destination…","amber");
+
+    try{
+    destination=await geocode(query);
+    $("nav-destination").textContent=destination.name;
+
+    await waitForMap();
+
+    if(!lastPosition){
+    setStatus("Waiting for phone GPS…","amber");
+    toast("Allow location permission when Android asks.");
+
+    lastPosition=await new Promise((resolve,reject)=>{
+    navigator.geolocation.getCurrentPosition(position=>{
+    updateLocation(position);
+    resolve(lastPosition);
+    },error=>{
+    const messages={
+    1:"Location permission denied. Allow location permission for NEXUS-X.",
+    2:"GPS position unavailable. Turn on phone Location.",
+    3:"GPS timed out. Move near a window or outdoors."
+    };
+    reject(new Error(messages[error.code]||error.message||"Could not get GPS location."));
+    },{enableHighAccuracy:true,timeout:30000,maximumAge:0});
+    });
+    }
+
+    await buildRouteFrom(lastPosition);
+
+    active=true;
+    setStatus("GPS navigation active","green");
+
+    if(gpsWatch!==null)navigator.geolocation.clearWatch(gpsWatch);
+
+    gpsWatch=navigator.geolocation.watchPosition(
+    onGPS,errorGPS,
+    {enableHighAccuracy:true,maximumAge:0,timeout:30000}
+    );
+
+    if(navSteps[stepIndex])sendNavToAndroid(navSteps[stepIndex],0);
+
+    toast("Route ready. NEXUS-X remains open.");
+
+    }catch(error){
+    console.error("NEXUS-X navigation error:",error);
+    active=false;
+    setStatus("Navigation error","red");
+    $("map-status").textContent=error.message||"Navigation failed";
+    toast(error.message||"Could not start navigation.");
+    }finally{
+    button.disabled=false;
+    button.textContent="GO";
+    }
+    }
+    window.startNavigation=startNavigation;
+
+    async function buildRouteFrom(start){
+    setStatus("Calculating road route…");
+    await waitForMap();
+
+    routeOptions=await getRoutes(start,destination);
+    selectedRoute=0;
+
+    if(destMarker)destMarker.remove();
+
+    destMarker=new maplibregl.Marker({color:"#e0bd78"})
+    .setLngLat([destination.lon,destination.lat])
+    .setPopup(new maplibregl.Popup().setText("Destination"))
+    .addTo(map);
+
+    showRoutes();
+    useSelectedRoute();
+    }
+
+    async function onGPS(position){
+    updateLocation(position);
+    updateBearing();
+
+    if(!active||!destination)return;
+
+    const here={lat:lastPosition.lat,lon:lastPosition.lon};
+
+    if(map){
+    map.easeTo({
+    center:[here.lon,here.lat],
+    zoom:Math.max(map.getZoom(),16),
+    duration:500
+    });
+    }
+
+    const step=navSteps[stepIndex];
+    if(!step)return;
+
+    const metres=distance(here,step.at);
+
+    $("nav-distance").textContent=
+    "Next turn in "+fmt(metres)+(step.road?" • "+step.road:"");
+
+    sendNavToAndroid(step,metres);
+
+    if(metres<220&&lastSpoken!==stepIndex){
+    lastSpoken=stepIndex;
+    say(step.text+" in "+fmt(metres)+(step.road?", onto "+step.road:""));
+    }
+
+    if(metres<28){
+    stepIndex++;
+    updateTurn(true);
+    }
+    }
+
+    function errorGPS(error){
+    const messages={
+    1:"Location permission denied. Allow location for this website/app.",
+    2:"GPS position unavailable. Check Location settings.",
+    3:"GPS timed out. Move to an open area and retry."
+    };
+
+    const message=messages[error.code]||error.message||"GPS error";
+    setStatus(message,"red");
+    toast(message);
+    }
+
+    function centerOnMyLocation(){
+    if(!lastPosition){
+    navigator.geolocation?.getCurrentPosition(position=>{
+    updateLocation(position);
+    map?.easeTo({
+    center:[lastPosition.lon,lastPosition.lat],
+    zoom:16
+    });
+    },errorGPS,{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+    return;
+    }
+
+    map?.easeTo({
+    center:[lastPosition.lon,lastPosition.lat],
+    zoom:16
+    });
+    }
+
+    // ANDROID NAVIGATION GATT BRIDGE
+    function sendNavigationPayload(payload){
+    latestNavigationPayload=payload;
+
+    if(!window.AndroidBridge||
+    typeof window.AndroidBridge.sendNavigationUpdate!=="function"){
+    $("ble-nav-status").textContent="Web preview only — Android bridge unavailable";
+    return false;
+    }
+
+    try{
+    window.AndroidBridge.sendNavigationUpdate(JSON.stringify(payload));
+    $("ble-nav-status").textContent="Navigation data sent to Android BLE GATT";
+    lastNavigationForwardTime=Date.now();
+    return true;
+    }catch(error){
+    console.error("NEXUS-X navigation bridge error:",error);
+    $("ble-nav-status").textContent="Android bridge error";
+    return false;
+    }
+    }
+
+    function sendNavToAndroid(step,metres){
+    const payload={
+    type:"navigation",
+    active:true,
+    instruction:step.text||"Continue",
+    road:step.road||"",
+    destination:destination?.name||"",
+    distance_m:Math.max(0,Math.round(metres||step.distance||0)),
+    maneuver:maneuverName(step),
+    latitude:lastPosition?.lat??null,
+    longitude:lastPosition?.lon??null,
+    heading:headingDeg??null,
+    updated_at:Date.now()
+    };
+
+    const signature=JSON.stringify({
+    instruction:payload.instruction,
+    road:payload.road,
+    destination:payload.destination,
+    maneuver:payload.maneuver,
+    latitude:payload.latitude,
+    longitude:payload.longitude,
+    heading:payload.heading,
+    distance_m:Math.round(payload.distance_m/5)*5
+    });
+
+    if(signature!==latestNavigationSignature){
+    latestNavigationSignature=signature;
+    sendNavigationPayload(payload);
+    }else if(Date.now()-lastNavigationForwardTime>2500){
+    sendNavigationPayload(payload);
+    }
+
+    window.dispatchEvent(new CustomEvent("nexus-navigation",{detail:payload}));
+    }
+
+    function sendNavigationStopToAndroid(){
+    const payload={
+    type:"navigation",
+    active:false,
+    instruction:"Navigation stopped",
+    road:"",
+    destination:destination?.name||"",
+    distance_m:0,
+    maneuver:"straight",
+    latitude:lastPosition?.lat??null,
+    longitude:lastPosition?.lon??null,
+    heading:headingDeg??null,
+    updated_at:Date.now()
+    };
+
+    latestNavigationSignature="";
+    sendNavigationPayload(payload);
+    }
+
+    // Android can call this after BLE connection is established.
+    window.sendLatestNavigationToAndroid=function(){
+    if(!latestNavigationPayload)return false;
+
+    if(!window.AndroidBridge||
+    typeof window.AndroidBridge.sendNavigationUpdate!=="function")return false;
+
+    try{
+    window.AndroidBridge.sendNavigationUpdate(JSON.stringify(latestNavigationPayload));
+    lastNavigationForwardTime=Date.now();
+    $("ble-nav-status").textContent="Latest navigation sent to Android";
+    return true;
+    }catch(error){
+    console.error("Latest navigation forwarding error:",error);
+    return false;
+    }
+    };
+
+    // Android can call this to update the website BLE status.
+    window.updateAndroidBleStatus=function(status){
+    const value=String(status||"").toLowerCase();
+    const element=$("bluetooth-status");
+
+    if(!element)return;
+
+    if(value.includes("connect")&&!value.includes("disconnect")){
+    element.textContent="Android BLE connected";
+    element.className="text-sm green";
+    }else if(value.includes("disconnect")||value.includes("error")){
+    element.textContent="Android BLE disconnected";
+    element.className="text-sm red";
+    }else{
+    element.textContent=String(status||"BLE status unknown");
+    element.className="text-sm amber";
+    }
+    };
+
+    function stopNavigation(show=true){
+    active=false;
+
+    if(gpsWatch!==null){
+    navigator.geolocation.clearWatch(gpsWatch);
+    gpsWatch=null;
+    }
+
+    if("speechSynthesis" in window)speechSynthesis.cancel();
+
+    sendNavigationStopToAndroid();
+    setStatus("Navigation stopped");
+
+    if(show)toast("Navigation stopped");
+    }
+
+    window.stopNavigation=stopNavigation;
+
+    function toggleVoice(){
+    voiceOn=!voiceOn;
+    $("voice-toggle").textContent=voiceOn?"ON":"OFF";
+
+    if(!voiceOn&&"speechSynthesis" in window){
+    speechSynthesis.cancel();
+    }
+    }
+
+    function openMotorcycleMaps(){
+    if(!destination)return toast("Choose a destination first");
+
+    const url="https://www.google.com/maps/dir/?api=1&destination="+
+    encodeURIComponent(destination.lat+","+destination.lon)+
+    "&travelmode=two-wheeler";
+
+    if(window.AndroidBridge&&typeof window.AndroidBridge.openExternalUrl==="function"){
+    window.AndroidBridge.openExternalUrl(url);
+    }else{
+    window.open(url,"_blank","noopener,noreferrer");
+    }
+    }
+
+    document.addEventListener("DOMContentLoaded",()=>{
+    $("search-destination")?.addEventListener("click",event=>{
+    event.preventDefault();
+    event.stopPropagation();
+    startNavigation();
+    });
+
+    $("destination-input")?.addEventListener("keydown",event=>{
+    if(event.key==="Enter"){
+    event.preventDefault();
+    event.stopPropagation();
+    startNavigation();
+    }
+    });
+    });
+
+    window.addEventListener("beforeunload",()=>{
+    if(gpsWatch!==null)navigator.geolocation.clearWatch(gpsWatch);
+    });
 </script>
 
 <!-- FIREBASE AUTHENTICATION AND REALTIME DATABASE -->
 <script type="module">
-import {initializeApp,getApps,getApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-
-import {
-getAuth,
-createUserWithEmailAndPassword,
-signInWithEmailAndPassword,
-sendEmailVerification,
-sendPasswordResetEmail,
-signOut,
-onAuthStateChanged,
-reload,
-updateProfile
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-import {
-getDatabase,
-ref,
-onValue
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
-const firebaseConfig={
-apiKey:"AIzaSyBG2JoUlOjpn2mAzj9gJpZ2UH5hODZ4rfs",
-authDomain:"nexus-x-87a5e.firebaseapp.com",
-databaseURL:"https://nexus-x-87a5e-default-rtdb.asia-southeast1.firebasedatabase.app",
-projectId:"nexus-x-87a5e",
-storageBucket:"nexus-x-87a5e.firebasestorage.app",
-messagingSenderId:"411239527672",
-appId:"1:411239527672:web:02dc266afc5fe36809b70d",
-measurementId:"G-XBRRZRG5M1"
-};
-
-const firebaseApp=getApps().length?getApp():initializeApp(firebaseConfig);
-const auth=getAuth(firebaseApp);
-const database=getDatabase(firebaseApp);
-const liveRef=ref(database,"vehicles/nexusX/live");
-
-function authError(error){
-const messages={
-"auth/email-already-in-use":"This email is already registered. Please sign in.",
-"auth/invalid-email":"Enter a valid email address.",
-"auth/weak-password":"Use at least 6 characters.",
-"auth/invalid-credential":"Incorrect email or password.",
-"auth/user-not-found":"No account found for this email.",
-"auth/wrong-password":"Incorrect password.",
-"auth/too-many-requests":"Too many attempts. Try again later.",
-"auth/network-request-failed":"Network error. Check your internet connection.",
-"auth/unauthorized-domain":"This website domain is not authorized in Firebase."
-};
-
-return messages[error.code]||error.message||"Something went wrong.";
-}
-
-function authMessage(message,error=false){
-$("auth-message").textContent=message;
-$("auth-message").classList.remove("hidden");
-$("auth-message").style.color=error?"#ff8791":"#55e9ef";
-}
-
-window.signUpUser=async()=>{
-const name=$("signup-name").value.trim();
-const email=$("signup-email").value.trim();
-const password=$("signup-password").value;
-const button=$("signup-button");
-
-if(!name||!email||!password){
-authMessage("Fill in all fields.",true);
-return;
-}
-
-button.disabled=true;
-button.textContent="Creating account...";
-
-try{
-const result=await createUserWithEmailAndPassword(auth,email,password);
-await updateProfile(result.user,{displayName:name});
-await sendEmailVerification(result.user);
-await signOut(auth);
-
-$("signup-form").reset();
-window.switchAuthTab("login");
-authMessage("Account created. Verify the email sent to "+email+" and then sign in.");
-
-}catch(error){
-authMessage(authError(error),true);
-}finally{
-button.disabled=false;
-button.textContent="Create Account";
-}
-};
-
-window.signInUser=async()=>{
-const email=$("login-email").value.trim();
-const password=$("login-password").value;
-const button=$("signin-button");
-
-if(!email||!password){
-authMessage("Enter email and password.",true);
-return;
-}
-
-button.disabled=true;
-button.textContent="Signing in...";
-
-try{
-const result=await signInWithEmailAndPassword(auth,email,password);
-await reload(result.user);
-
-if(!result.user.emailVerified){
-await signOut(auth);
-authMessage("Verify your email first, then sign in again.",true);
-return;
-}
-
-window.showDashboard(result.user);
-
-}catch(error){
-authMessage(authError(error),true);
-}finally{
-button.disabled=false;
-button.textContent="Sign In";
-}
-};
-
-window.recheckAccess=async()=>{
-const email=$("login-email").value.trim();
-const password=$("login-password").value;
-
-if(!email||!password){
-authMessage("Enter email and password first.",true);
-return;
-}
-
-try{
-const result=await signInWithEmailAndPassword(auth,email,password);
-await reload(result.user);
-
-if(result.user.emailVerified){
-window.showDashboard(result.user);
-}else{
-await signOut(auth);
-authMessage("Email is not verified yet.",true);
-}
-}catch(error){
-authMessage(authError(error),true);
-}
-};
-
-window.resetPassword=async()=>{
-const email=$("login-email").value.trim();
-
-if(!email){
-authMessage("Enter your email first.",true);
-return;
-}
-
-try{
-await sendPasswordResetEmail(auth,email);
-authMessage("Password reset email sent to "+email);
-}catch(error){
-authMessage(authError(error),true);
-}
-};
-
-window.logoutUser=async()=>{
-try{
-window.stopNavigation(false);
-await signOut(auth);
-window.showLogin();
-window.switchAuthTab("login");
-authMessage("Signed out successfully.");
-}catch(error){
-window.toast(authError(error));
-}
-};
-
-// LIVE FIREBASE DATA
-let latestVehiclePayload=null;
-let stopLiveListener=null;
-let lastForwardTime=0;
-let forwardTimer=null;
-
-function showFirebaseStatus(message,color="amber"){
-$("firebase-status").textContent=message;
-$("firebase-status").className=color;
-}
-
-function showValue(id,value,decimals=null){
-const element=$(id);
-if(!element)return;
-
-if(value===undefined||value===null||value===""){
-element.textContent="--";
-return;
-}
-
-const numeric=Number(value);
-
-element.textContent=Number.isFinite(numeric)
-?(decimals===null?String(value):numeric.toFixed(decimals))
-:String(value);
-}
-
-function showBar(id,value){
-const element=$(id);
-if(!element)return;
-
-const numeric=Number(value);
-element.style.width=Number.isFinite(numeric)
-?Math.max(0,Math.min(100,numeric))+"%"
-:"0%";
-}
-
-// ANDROID VEHICLE BRIDGE
-window.sendLatestVehicleToAndroid=function(){
-if(!latestVehiclePayload)return false;
-
-if(!window.AndroidBridge||
-typeof window.AndroidBridge.sendVehicleUpdate!=="function"){
-$("bluetooth-status").textContent="Android bridge unavailable";
-$("bluetooth-status").className="text-sm amber";
-return false;
-}
-
-if(Date.now()-lastForwardTime<900)return false;
-
-try{
-window.AndroidBridge.sendVehicleUpdate(JSON.stringify(latestVehiclePayload));
-
-lastForwardTime=Date.now();
-
-$("bluetooth-status").textContent="Telemetry forwarded to Android";
-$("bluetooth-status").className="text-sm green";
-
-return true;
-
-}catch(error){
-$("bluetooth-status").textContent="BLE forwarding error";
-$("bluetooth-status").className="text-sm red";
-console.error("NEXUS-X Android vehicle bridge error:",error);
-return false;
-}
-};
-
-function sendVehicleDataToAndroid(data){
-latestVehiclePayload={
-type:"vehicle",
-fuelPercent:data.fuelPercent??null,
-fuelRaw:data.fuelRaw??null,
-speed:data.speed??null,
-gear:data.gear??null,
-gearMaxSpeed:data.gearMaxSpeed??null,
-batteryVoltage:data.batteryVoltage??null,
-current_mA:data.current_mA??null,
-acceleratorPercent:data.acceleratorPercent??null,
-acceleratorRaw:data.acceleratorRaw??null,
-leftIndicator:data.leftIndicator??false,
-rightIndicator:data.rightIndicator??false,
-crashDetected:data.crashDetected??false,
-timestamp:data.timestamp??Date.now()
-};
-
-console.log("NEXUS-X vehicle payload:",latestVehiclePayload);
-
-lastForwardTime=0;
-window.sendLatestVehicleToAndroid();
-}
-
-function renderFirebaseData(data){
-if(!data||typeof data!=="object"){
-showFirebaseStatus("INVALID DATA","red");
-return;
-}
-
-showValue("fuel-value",data.fuelPercent);
-showValue("fuel-raw",data.fuelRaw);
-showBar("fuel-bar",data.fuelPercent);
-showValue("speed-value",data.speed,1);
-
-const speed=Number(data.speed);
-const angle=Number.isFinite(speed)
-?Math.max(0,Math.min(220,speed))/220*360
-:0;
-
-$("speed-gauge").style.setProperty("--angle",angle+"deg");
-
-showValue("gear-value",data.gear);
-showValue("gear-max-speed",data.gearMaxSpeed,1);
-showValue("voltage-value",data.batteryVoltage,2);
-showValue("current-value",data.current_mA,2);
-showValue("accelerator-value",data.acceleratorPercent,1);
-showValue("accelerator-raw",data.acceleratorRaw);
-showBar("accelerator-bar",data.acceleratorPercent);
-
-$("system-status").textContent="LIVE SENSOR DATA";
-$("system-status").className="font-digital text-xl green mt-3";
-
-showFirebaseStatus("CONNECTED • LIVE","green");
-
-if(data.timestamp!==undefined&&data.timestamp!==null){
-const timestamp=Number(data.timestamp);
-
-$("sensor-update").textContent=
-Number.isFinite(timestamp)&&timestamp>0
-?new Date(timestamp).toLocaleTimeString("en-IN")
-:String(data.timestamp);
-}else{
-$("sensor-update").textContent="Timestamp unavailable";
-}
-
-$("left-signal").className=data.leftIndicator?"green":"text-slate-600";
-$("right-signal").className=data.rightIndicator?"green":"text-slate-600";
-
-sendVehicleDataToAndroid(data);
-}
-
-function connectLiveData(){
-if(stopLiveListener){
-stopLiveListener();
-stopLiveListener=null;
-}
-
-showFirebaseStatus("CONNECTING...","amber");
-
-stopLiveListener=onValue(liveRef,snapshot=>{
-if(!snapshot.exists()){
-latestVehiclePayload=null;
-showFirebaseStatus("NO DATA","red");
-$("system-status").textContent="WAITING FOR ESP32";
-return;
-}
-
-renderFirebaseData(snapshot.val());
-
-},error=>{
-console.error("Firebase Realtime Database error:",error);
-showFirebaseStatus("READ ERROR","red");
-$("system-status").textContent="CHECK FIREBASE ACCESS";
-window.toast("Firebase read error: "+error.message);
-});
-}
-
-// Retry latest data after Android BLE becomes ready.
-// Android must not call sendLatestVehicleToAndroid repeatedly without limit.
-if(forwardTimer)clearInterval(forwardTimer);
-
-forwardTimer=setInterval(()=>{
-if(latestVehiclePayload)window.sendLatestVehicleToAndroid();
-},1200);
-
-// AUTH SESSION
-onAuthStateChanged(auth,async user=>{
-if(!user){
-if(stopLiveListener){
-stopLiveListener();
-stopLiveListener=null;
-}
-
-if(forwardTimer){
-clearInterval(forwardTimer);
-forwardTimer=null;
-}
-
-latestVehiclePayload=null;
-window.showLogin();
-return;
-}
-
-try{
-await reload(user);
-
-if(user.emailVerified){
-window.showDashboard(user);
-connectLiveData();
-}else{
-await signOut(auth);
-window.showLogin();
-authMessage("Please verify your email before signing in.",true);
-}
-
-}catch(error){
-window.showLogin();
-authMessage(authError(error),true);
-}
-});
+    import {initializeApp,getApps,getApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+    import {
+    getAuth,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    sendEmailVerification,
+    sendPasswordResetEmail,
+    signOut,
+    onAuthStateChanged,
+    reload,
+    updateProfile
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    import {
+    getDatabase,
+    ref,
+    onValue
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig={
+    apiKey:"AIzaSyBG2JoUlOjpn2mAzj9gJpZ2UH5hODZ4rfs",
+    authDomain:"nexus-x-87a5e.firebaseapp.com",
+    databaseURL:"https://nexus-x-87a5e-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId:"nexus-x-87a5e",
+    storageBucket:"nexus-x-87a5e.firebasestorage.app",
+    messagingSenderId:"411239527672",
+    appId:"1:411239527672:web:02dc266afc5fe36809b70d",
+    measurementId:"G-XBRRZRG5M1"
+    };
+
+    const firebaseApp=getApps().length?getApp():initializeApp(firebaseConfig);
+    const auth=getAuth(firebaseApp);
+    const database=getDatabase(firebaseApp);
+    const liveRef=ref(database,"vehicles/nexusX/live");
+
+    function authError(error){
+    const messages={
+    "auth/email-already-in-use":"This email is already registered. Please sign in.",
+    "auth/invalid-email":"Enter a valid email address.",
+    "auth/weak-password":"Use at least 6 characters.",
+    "auth/invalid-credential":"Incorrect email or password.",
+    "auth/user-not-found":"No account found for this email.",
+    "auth/wrong-password":"Incorrect password.",
+    "auth/too-many-requests":"Too many attempts. Try again later.",
+    "auth/network-request-failed":"Network error. Check your internet connection.",
+    "auth/unauthorized-domain":"This website domain is not authorized in Firebase."
+    };
+
+    return messages[error.code]||error.message||"Something went wrong.";
+    }
+
+    function authMessage(message,error=false){
+    $("auth-message").textContent=message;
+    $("auth-message").classList.remove("hidden");
+    $("auth-message").style.color=error?"#ff8791":"#55e9ef";
+    }
+
+    window.signUpUser=async()=>{
+    const name=$("signup-name").value.trim();
+    const email=$("signup-email").value.trim();
+    const password=$("signup-password").value;
+    const button=$("signup-button");
+
+    if(!name||!email||!password){
+    authMessage("Fill in all fields.",true);
+    return;
+    }
+
+    button.disabled=true;
+    button.textContent="Creating account...";
+
+    try{
+    const result=await createUserWithEmailAndPassword(auth,email,password);
+    await updateProfile(result.user,{displayName:name});
+    await sendEmailVerification(result.user);
+    await signOut(auth);
+
+    $("signup-form").reset();
+    window.switchAuthTab("login");
+    authMessage("Account created. Verify the email sent to "+email+" and then sign in.");
+
+    }catch(error){
+    authMessage(authError(error),true);
+    }finally{
+    button.disabled=false;
+    button.textContent="Create Account";
+    }
+    };
+
+    window.signInUser=async()=>{
+    const email=$("login-email").value.trim();
+    const password=$("login-password").value;
+    const button=$("signin-button");
+
+    if(!email||!password){
+    authMessage("Enter email and password.",true);
+    return;
+    }
+
+    button.disabled=true;
+    button.textContent="Signing in...";
+
+    try{
+    const result=await signInWithEmailAndPassword(auth,email,password);
+    await reload(result.user);
+
+    if(!result.user.emailVerified){
+    await signOut(auth);
+    authMessage("Verify your email first, then sign in again.",true);
+    return;
+    }
+
+    window.showDashboard(result.user);
+
+    }catch(error){
+    authMessage(authError(error),true);
+    }finally{
+    button.disabled=false;
+    button.textContent="Sign In";
+    }
+    };
+
+    window.recheckAccess=async()=>{
+    const email=$("login-email").value.trim();
+    const password=$("login-password").value;
+
+    if(!email||!password){
+    authMessage("Enter email and password first.",true);
+    return;
+    }
+
+    try{
+    const result=await signInWithEmailAndPassword(auth,email,password);
+    await reload(result.user);
+
+    if(result.user.emailVerified){
+    window.showDashboard(result.user);
+    }else{
+    await signOut(auth);
+    authMessage("Email is not verified yet.",true);
+    }
+    }catch(error){
+    authMessage(authError(error),true);
+    }
+    };
+
+    window.resetPassword=async()=>{
+    const email=$("login-email").value.trim();
+
+    if(!email){
+    authMessage("Enter your email first.",true);
+    return;
+    }
+
+    try{
+    await sendPasswordResetEmail(auth,email);
+    authMessage("Password reset email sent to "+email);
+    }catch(error){
+    authMessage(authError(error),true);
+    }
+    };
+
+    window.logoutUser=async()=>{
+    try{
+    window.stopNavigation(false);
+    await signOut(auth);
+    window.showLogin();
+    window.switchAuthTab("login");
+    authMessage("Signed out successfully.");
+    }catch(error){
+    window.toast(authError(error));
+    }
+    };
+
+    // LIVE FIREBASE DATA
+    let latestVehiclePayload=null;
+    let stopLiveListener=null;
+    let lastForwardTime=0;
+    let forwardTimer=null;
+
+    function showFirebaseStatus(message,color="amber"){
+    $("firebase-status").textContent=message;
+    $("firebase-status").className=color;
+    }
+
+    function showValue(id,value,decimals=null){
+    const element=$(id);
+    if(!element)return;
+
+    if(value===undefined||value===null||value===""){
+    element.textContent="--";
+    return;
+    }
+
+    const numeric=Number(value);
+
+    element.textContent=Number.isFinite(numeric)
+    ?(decimals===null?String(value):numeric.toFixed(decimals))
+    :String(value);
+    }
+
+    function showBar(id,value){
+    const element=$(id);
+    if(!element)return;
+
+    const numeric=Number(value);
+    element.style.width=Number.isFinite(numeric)
+    ?Math.max(0,Math.min(100,numeric))+"%"
+    :"0%";
+    }
+
+    // ANDROID VEHICLE BRIDGE
+    window.sendLatestVehicleToAndroid=function(){
+    if(!latestVehiclePayload)return false;
+
+    if(!window.AndroidBridge||
+    typeof window.AndroidBridge.sendVehicleUpdate!=="function"){
+    $("bluetooth-status").textContent="Android bridge unavailable";
+    $("bluetooth-status").className="text-sm amber";
+    return false;
+    }
+
+    if(Date.now()-lastForwardTime<900)return false;
+
+    try{
+    window.AndroidBridge.sendVehicleUpdate(JSON.stringify(latestVehiclePayload));
+
+    lastForwardTime=Date.now();
+
+    $("bluetooth-status").textContent="Telemetry forwarded to Android";
+    $("bluetooth-status").className="text-sm green";
+
+    return true;
+
+    }catch(error){
+    $("bluetooth-status").textContent="BLE forwarding error";
+    $("bluetooth-status").className="text-sm red";
+    console.error("NEXUS-X Android vehicle bridge error:",error);
+    return false;
+    }
+    };
+
+    function sendVehicleDataToAndroid(data){
+    latestVehiclePayload={
+    type:"vehicle",
+    fuelPercent:data.fuelPercent??null,
+    fuelRaw:data.fuelRaw??null,
+    speed:data.speed??null,
+    gear:data.gear??null,
+    gearMaxSpeed:data.gearMaxSpeed??null,
+    batteryVoltage:data.batteryVoltage??null,
+    current_mA:data.current_mA??null,
+    acceleratorPercent:data.acceleratorPercent??null,
+    acceleratorRaw:data.acceleratorRaw??null,
+    leftIndicator:data.leftIndicator??false,
+    rightIndicator:data.rightIndicator??false,
+    crashDetected:data.crashDetected??false,
+    timestamp:data.timestamp??Date.now()
+    };
+
+    console.log("NEXUS-X vehicle payload:",latestVehiclePayload);
+
+    lastForwardTime=0;
+    window.sendLatestVehicleToAndroid();
+    }
+
+    function renderFirebaseData(data){
+    if(!data||typeof data!=="object"){
+    showFirebaseStatus("INVALID DATA","red");
+    return;
+    }
+
+    showValue("fuel-value",data.fuelPercent);
+    showValue("fuel-raw",data.fuelRaw);
+    showBar("fuel-bar",data.fuelPercent);
+    showValue("speed-value",data.speed,1);
+
+    const speed=Number(data.speed);
+    const angle=Number.isFinite(speed)
+    ?Math.max(0,Math.min(220,speed))/220*360
+    :0;
+
+    $("speed-gauge").style.setProperty("--angle",angle+"deg");
+
+    showValue("gear-value",data.gear);
+    showValue("gear-max-speed",data.gearMaxSpeed,1);
+    showValue("voltage-value",data.batteryVoltage,2);
+    showValue("current-value",data.current_mA,2);
+    showValue("accelerator-value",data.acceleratorPercent,1);
+    showValue("accelerator-raw",data.acceleratorRaw);
+    showBar("accelerator-bar",data.acceleratorPercent);
+
+    $("system-status").textContent="LIVE SENSOR DATA";
+    $("system-status").className="font-digital text-xl green mt-3";
+
+    showFirebaseStatus("CONNECTED • LIVE","green");
+
+    if(data.timestamp!==undefined&&data.timestamp!==null){
+    const timestamp=Number(data.timestamp);
+
+    $("sensor-update").textContent=
+    Number.isFinite(timestamp)&&timestamp>0
+    ?new Date(timestamp).toLocaleTimeString("en-IN")
+    :String(data.timestamp);
+    }else{
+    $("sensor-update").textContent="Timestamp unavailable";
+    }
+
+    $("left-signal").className=data.leftIndicator?"green":"text-slate-600";
+    $("right-signal").className=data.rightIndicator?"green":"text-slate-600";
+
+    sendVehicleDataToAndroid(data);
+    }
+
+    function connectLiveData(){
+    if(stopLiveListener){
+    stopLiveListener();
+    stopLiveListener=null;
+    }
+
+    showFirebaseStatus("CONNECTING...","amber");
+
+    stopLiveListener=onValue(liveRef,snapshot=>{
+    if(!snapshot.exists()){
+    latestVehiclePayload=null;
+    showFirebaseStatus("NO DATA","red");
+    $("system-status").textContent="WAITING FOR ESP32";
+    return;
+    }
+
+    renderFirebaseData(snapshot.val());
+
+    },error=>{
+    console.error("Firebase Realtime Database error:",error);
+    showFirebaseStatus("READ ERROR","red");
+    $("system-status").textContent="CHECK FIREBASE ACCESS";
+    window.toast("Firebase read error: "+error.message);
+    });
+    }
+
+    // Retry latest data after Android BLE becomes ready.
+    // Android must not call sendLatestVehicleToAndroid repeatedly without limit.
+    if(forwardTimer)clearInterval(forwardTimer);
+
+    forwardTimer=setInterval(()=>{
+    if(latestVehiclePayload)window.sendLatestVehicleToAndroid();
+    },1200);
+
+    // AUTH SESSION
+    onAuthStateChanged(auth,async user=>{
+    if(!user){
+    if(stopLiveListener){
+    stopLiveListener();
+    stopLiveListener=null;
+    }
+
+    if(forwardTimer){
+    clearInterval(forwardTimer);
+    forwardTimer=null;
+    }
+
+    latestVehiclePayload=null;
+    window.showLogin();
+    return;
+    }
+
+    try{
+    await reload(user);
+
+    if(user.emailVerified){
+    window.showDashboard(user);
+    connectLiveData();
+    }else{
+    await signOut(auth);
+    window.showLogin();
+    authMessage("Please verify your email before signing in.",true);
+    }
+
+    }catch(error){
+    window.showLogin();
+    authMessage(authError(error),true);
+    }
+    });
 </script>
 
+<script>
+    "use strict";
+
+    /* =========================================
+       NEXUS-X SETTINGS AND ABOUT
+    ========================================= */
+
+    function openSettings() {
+        $("settings-screen").classList.remove("hidden");
+        $("about-screen").classList.add("hidden");
+
+        $("language-select").value =
+            localStorage.getItem("nexusLanguage") || "en";
+
+        updateSettingsVoiceStatus();
+    }
+
+    function closeSettings() {
+        $("settings-screen").classList.add("hidden");
+    }
+
+    function openAbout() {
+        $("about-screen").classList.remove("hidden");
+        $("settings-screen").classList.add("hidden");
+    }
+
+    function closeAbout() {
+        $("about-screen").classList.add("hidden");
+    }
+
+    window.openSettings = openSettings;
+    window.closeSettings = closeSettings;
+    window.openAbout = openAbout;
+    window.closeAbout = closeAbout;
+
+
+    /* =========================================
+       LANGUAGE TRANSLATIONS
+    ========================================= */
+
+    const nexusTranslations = {
+        en: {
+            "PREMIUM DIGITAL INSTRUMENT CLUSTER": "PREMIUM DIGITAL INSTRUMENT CLUSTER",
+            "FUEL LEVEL": "FUEL LEVEL",
+            "VEHICLE SPEED": "VEHICLE SPEED",
+            "BATTERY STATUS": "BATTERY STATUS",
+            "ACCELERATOR POSITION": "ACCELERATOR POSITION",
+            "LIVE SYSTEM STATUS": "LIVE SYSTEM STATUS",
+            "NEXUS-X NAVIGATION": "NEXUS-X NAVIGATION",
+            "DATE": "DATE",
+            "TIME": "TIME",
+            "BLUETOOTH": "BLUETOOTH",
+            "CURRENT": "CURRENT",
+            "LIVE FUEL SENSOR": "LIVE FUEL SENSOR",
+            "LIVE BATTERY VOLTAGE": "LIVE BATTERY VOLTAGE",
+            "WAITING FOR DATA": "WAITING FOR DATA",
+            "Sign In": "Sign In",
+            "Create Account": "Create Account",
+            "Logout": "Logout",
+            "Settings": "Settings",
+            "About": "About",
+            "Email Address": "Email Address",
+            "Password": "Password",
+            "Full Name": "Full Name",
+            "Forgot Password?": "Forgot Password?",
+            "Enable Compass": "Enable Compass",
+            "My Location": "My Location",
+            "Stop": "Stop",
+            "Two-wheeler Maps ↗": "Two-wheeler Maps ↗",
+            "VOICE GUIDANCE": "VOICE GUIDANCE",
+            "CURRENT LOCATION": "CURRENT LOCATION",
+            "DESTINATION": "DESTINATION",
+            "ROUTE SUMMARY": "ROUTE SUMMARY",
+            "NEXT MANEUVER": "NEXT MANEUVER",
+            "Application Language": "Application Language",
+            "System Information": "System Information",
+            "Navigation Preferences": "Navigation Preferences",
+            "Choose your preferred language.": "Choose your preferred language.",
+            "Toggle Voice Guidance": "Toggle Voice Guidance",
+            "ON": "ON",
+            "OFF": "OFF"
+        },
+
+        ta: {
+            "PREMIUM DIGITAL INSTRUMENT CLUSTER": "மேம்பட்ட டிஜிட்டல் வாகனக் கட்டுப்பாட்டு அமைப்பு",
+            "FUEL LEVEL": "எரிபொருள் அளவு",
+            "VEHICLE SPEED": "வாகன வேகம்",
+            "BATTERY STATUS": "பேட்டரி நிலை",
+            "ACCELERATOR POSITION": "ஆக்சிலரேட்டர் நிலை",
+            "LIVE SYSTEM STATUS": "நேரடி கணினி நிலை",
+            "NEXUS-X NAVIGATION": "NEXUS-X வழிசெலுத்தல்",
+            "DATE": "தேதி",
+            "TIME": "நேரம்",
+            "BLUETOOTH": "ப்ளூடூத்",
+            "CURRENT": "மின்னோட்டம்",
+            "LIVE FUEL SENSOR": "நேரடி எரிபொருள் சென்சார்",
+            "LIVE BATTERY VOLTAGE": "நேரடி பேட்டரி மின்னழுத்தம்",
+            "WAITING FOR DATA": "தரவு காத்திருக்கிறது",
+            "Sign In": "உள்நுழைய",
+            "Create Account": "கணக்கை உருவாக்கு",
+            "Logout": "வெளியேறு",
+            "Settings": "அமைப்புகள்",
+            "About": "பற்றி",
+            "Email Address": "மின்னஞ்சல் முகவரி",
+            "Password": "கடவுச்சொல்",
+            "Full Name": "முழுப் பெயர்",
+            "Forgot Password?": "கடவுச்சொல் மறந்துவிட்டதா?",
+            "Enable Compass": "திசைகாட்டியை இயக்கவும்",
+            "My Location": "எனது இருப்பிடம்",
+            "Stop": "நிறுத்து",
+            "Two-wheeler Maps ↗": "இருசக்கர வாகன வரைபடம் ↗",
+            "VOICE GUIDANCE": "குரல் வழிகாட்டுதல்",
+            "CURRENT LOCATION": "தற்போதைய இருப்பிடம்",
+            "DESTINATION": "சேருமிடம்",
+            "ROUTE SUMMARY": "வழித்தட விவரம்",
+            "NEXT MANEUVER": "அடுத்த திருப்பம்",
+            "Application Language": "பயன்பாட்டு மொழி",
+            "System Information": "கணினி தகவல்",
+            "Navigation Preferences": "வழிசெலுத்தல் அமைப்புகள்",
+            "Choose your preferred language.": "உங்களுக்கு விருப்பமான மொழியைத் தேர்ந்தெடுக்கவும்.",
+            "Toggle Voice Guidance": "குரல் வழிகாட்டுதலை மாற்றவும்",
+            "ON": "இயக்கம்",
+            "OFF": "நிறுத்தம்"
+        },
+
+        hi: {
+            "PREMIUM DIGITAL INSTRUMENT CLUSTER": "उन्नत डिजिटल वाहन उपकरण प्रणाली",
+            "FUEL LEVEL": "ईंधन स्तर",
+            "VEHICLE SPEED": "वाहन की गति",
+            "BATTERY STATUS": "बैटरी की स्थिति",
+            "ACCELERATOR POSITION": "एक्सेलेरेटर स्थिति",
+            "LIVE SYSTEM STATUS": "लाइव सिस्टम स्थिति",
+            "NEXUS-X NAVIGATION": "NEXUS-X नेविगेशन",
+            "DATE": "तारीख",
+            "TIME": "समय",
+            "BLUETOOTH": "ब्लूटूथ",
+            "CURRENT": "करंट",
+            "LIVE FUEL SENSOR": "लाइव ईंधन सेंसर",
+            "LIVE BATTERY VOLTAGE": "लाइव बैटरी वोल्टेज",
+            "WAITING FOR DATA": "डेटा की प्रतीक्षा",
+            "Sign In": "साइन इन",
+            "Create Account": "खाता बनाएं",
+            "Logout": "लॉग आउट",
+            "Settings": "सेटिंग्स",
+            "About": "जानकारी",
+            "Email Address": "ईमेल पता",
+            "Password": "पासवर्ड",
+            "Full Name": "पूरा नाम",
+            "Forgot Password?": "पासवर्ड भूल गए?",
+            "Enable Compass": "कंपास चालू करें",
+            "My Location": "मेरा स्थान",
+            "Stop": "रोकें",
+            "Two-wheeler Maps ↗": "दोपहिया वाहन मानचित्र ↗",
+            "VOICE GUIDANCE": "आवाज़ मार्गदर्शन",
+            "CURRENT LOCATION": "वर्तमान स्थान",
+            "DESTINATION": "गंतव्य",
+            "ROUTE SUMMARY": "मार्ग विवरण",
+            "NEXT MANEUVER": "अगला मोड़",
+            "Application Language": "एप्लिकेशन भाषा",
+            "System Information": "सिस्टम जानकारी",
+            "Navigation Preferences": "नेविगेशन प्राथमिकताएं",
+            "Choose your preferred language.": "अपनी पसंदीदा भाषा चुनें।",
+            "Toggle Voice Guidance": "आवाज़ मार्गदर्शन बदलें",
+            "ON": "चालू",
+            "OFF": "बंद"
+        }
+    };
+
+
+    /* =========================================
+       SAFE TEXT TRANSLATION
+       Preserves nested HTML and live sensor values.
+    ========================================= */
+
+    const nexusOriginalText = new WeakMap();
+
+    function translateTextNode(node, dictionary) {
+        if (!node || node.nodeType !== Node.TEXT_NODE) return;
+
+        const original = nexusOriginalText.has(node)
+            ? nexusOriginalText.get(node)
+            : node.nodeValue;
+
+        if (!nexusOriginalText.has(node)) {
+            nexusOriginalText.set(node, original);
+        }
+
+        const trimmed = original.trim();
+
+        if (!trimmed) return;
+
+        const translated = dictionary[trimmed];
+
+        if (translated) {
+            const leading = original.match(/^\s*/)?.[0] || "";
+            const trailing = original.match(/\s*$/)?.[0] || "";
+
+            node.nodeValue = leading + translated + trailing;
+        } else {
+            node.nodeValue = original;
+        }
+    }
+
+    function applyNexusLanguage(language) {
+        const dictionary =
+            nexusTranslations[language] || nexusTranslations.en;
+
+        const walker = document.createTreeWalker(
+            document.body,
+            NodeFilter.SHOW_TEXT
+        );
+
+        let node;
+
+        while ((node = walker.nextNode())) {
+            if (node.parentElement?.closest("script,style")) continue;
+            translateTextNode(node, dictionary);
+        }
+
+        document.querySelectorAll("input[placeholder]").forEach(input => {
+            if (!input.dataset.originalPlaceholder) {
+                input.dataset.originalPlaceholder = input.placeholder;
+            }
+
+            input.placeholder =
+                dictionary[input.dataset.originalPlaceholder] ||
+                input.dataset.originalPlaceholder;
+        });
+
+        document.documentElement.lang = language;
+
+        const selector = $("language-select");
+        if (selector) selector.value = language;
+    }
+
+
+    /* =========================================
+       LANGUAGE SELECTION
+    ========================================= */
+
+    function changeLanguage(language) {
+        if (!nexusTranslations[language]) {
+            language = "en";
+        }
+
+        try {
+            localStorage.setItem("nexusLanguage", language);
+        } catch (error) {
+            console.warn("Could not save language preference:", error);
+        }
+
+        applyNexusLanguage(language);
+
+        toast(
+            language === "ta"
+                ? "மொழி மாற்றப்பட்டது."
+                : language === "hi"
+                    ? "भाषा बदल दी गई है।"
+                    : "Language changed."
+        );
+    }
+
+    window.changeLanguage = changeLanguage;
+
+
+    /* =========================================
+       VOICE SETTINGS SYNCHRONIZATION
+    ========================================= */
+
+    function updateSettingsVoiceStatus() {
+        const status = $("settings-voice-status");
+
+        if (status) {
+            status.textContent = voiceOn ? "ON" : "OFF";
+        }
+    }
+
+    // Keep the original navigation voice function.
+    const nexusOriginalToggleVoice = window.toggleVoice;
+
+    window.toggleVoice = function () {
+        if (typeof nexusOriginalToggleVoice === "function") {
+            nexusOriginalToggleVoice();
+        }
+
+        updateSettingsVoiceStatus();
+    };
+
+
+    /* =========================================
+       INITIALIZATION
+    ========================================= */
+
+    function initializeNexusSettings() {
+        let savedLanguage = "en";
+
+        try {
+            savedLanguage = localStorage.getItem("nexusLanguage") || "en";
+        } catch (error) {
+            console.warn("Could not read saved language:", error);
+        }
+
+        if (!nexusTranslations[savedLanguage]) {
+            savedLanguage = "en";
+        }
+
+        applyNexusLanguage(savedLanguage);
+        updateSettingsVoiceStatus();
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener(
+            "DOMContentLoaded",
+            initializeNexusSettings,
+            { once: true }
+        );
+    } else {
+        initializeNexusSettings();
+    }
+
+</script>
 </body>
 </html>
